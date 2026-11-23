@@ -800,6 +800,7 @@ h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
           <input type="text" class="other" id="categoryOther" placeholder="اكتب الفئة · Type your category" hidden>
         </div>
         <div class="f" data-req="specialty"><label class="q" for="specialty">التخصص <span class="req">*</span><span class="en">Specialty</span></label><input type="text" id="specialty" name="specialty"></div>
+        <div class="f" data-req="workplace"><label class="q" for="workplace">جهة العمل أو الدراسة <span class="req">*</span><span class="en">Workplace or university</span></label><input type="text" id="workplace" name="workplace" placeholder="مثال: مستشفى الملك فهد · جامعة الملك عبدالعزيز"></div>
         <div class="f" data-req="heard">
           <label class="q">كيف عرفت عن الدورة؟ <span class="req">*</span><span class="en">How did you hear about us?&lrm;</span></label>
           <p class="hint">يمكن اختيار أكثر من خيار<span class="en2">You can choose more than one</span></p>
@@ -1475,7 +1476,7 @@ function natValue(){
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function certTxt(id,no){if($(no).checked)return "لا توجد شهادة سابقة";var v=$(id).value;return v?v.split("-").reverse().join("/"):""}
 var PERSON_CONFIRMED=false, PERSON_SNAPSHOT="";
-function personalSnapshot(){return JSON.stringify(['nameAr','nameEn','mobile','email','nationalId','nationality','natOther','category','categoryOther','specialty'].map(function(id){return $(id).value}))}
+function personalSnapshot(){return JSON.stringify(['nameAr','nameEn','mobile','email','nationalId','nationality','natOther','category','categoryOther','specialty','workplace'].map(function(id){return $(id).value}))}
 function buildSummary(){
   if(PERSON_CONFIRMED&&PERSON_SNAPSHOT!==personalSnapshot()) PERSON_CONFIRMED=false;
   var cs=selCourses(), tot=0, off=0, pOff=0, sha=0;
@@ -1534,7 +1535,7 @@ function personData(){
   return {
     agree:"أوافق", agreedAt:new Date().toISOString(), nameAr:$("nameAr").value.trim(), nameEn:$("nameEn").value.trim(),
     mobile:$("mobile").value.trim(), email:$("email").value.trim(), nationalId:$("nationalId").value.trim(),
-    nationality:natValue(), category:cat, specialty:$("specialty").value.trim(),
+    nationality:natValue(), category:cat, specialty:$("specialty").value.trim(), workplace:$("workplace").value.trim(),
     regType:blsRegType(), lastBLS:b, lastACLS:a, lastCertDate:dates.length?dates[dates.length-1]:(b||a),
     heard:heard, notes:$("notes").value.trim(), offer:OFFER?OFFER.token:"",
     source:[src,SOURCE].filter(String).join(" · "), city:$("city").value, lang:(function(){try{return sessionStorage.getItem('rawan-site-language')==='en'?'en':'ar'}catch(e){return 'ar'}})()
