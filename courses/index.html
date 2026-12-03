@@ -367,6 +367,13 @@ textarea{min-height:64px;resize:vertical}
 .gtitle{font-weight:600;margin:0 0 12px}
 .msg{background:#f3f7f1;border:1px solid #dfe8da;border-radius:18px;padding:16px 14px 14px;margin-top:6px;text-align:right}
 .msg-t{font-weight:600;margin:0 0 12px;text-align:center}
+.dup-box{margin-top:16px;background:#fff7e6;border-color:#f0dcb0}
+.dup-box .dup-i{background:#fff;border:1px solid #eee2c6;border-radius:14px;padding:12px;margin:10px 0}
+.dup-box .dup-i b{display:block;margin-bottom:4px}
+.dup-box .dup-acts{display:grid;gap:8px;margin-top:10px}
+.dup-box .btn{width:100%}
+.dup-box .dup-ok{color:#2f6b4a;font-weight:600}
+.dup-box .dup-err{color:#a33a2b;font-weight:600}
 .glist{display:grid;gap:8px}
 .grp{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 10px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
 .grp:hover,.grp:focus-visible{border-color:#9fd3b2;transform:translateY(-1px)}
@@ -810,6 +817,7 @@ h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
         </div>
         <div class="f"><label class="q" for="notes">ملاحظات إضافية<span class="en">Additional notes</span></label><textarea id="notes" name="notes"></textarea></div>
       </div>
+      <div class="msg dup-box" id="dupBox" hidden role="alert"></div>
     </section>
 
     
@@ -890,7 +898,7 @@ h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
       <h2 id="doneTitle">تم استلام طلب التسجيل<span class="en2">Your registration has been received</span></h2>
       <p class="sub" style="margin:8px 0 4px">رقم الطلب · <span dir="ltr">Order No</span></p>
       <div class="refno" id="refno"></div>
-      <p class="sub" style="margin:0 0 10px">تم استلام طلبك وإيصالات السداد. سنراجع البيانات ونرسل تأكيد الحجز لكل دورة إلى بريدك الإلكتروني خلال يومَي عمل.<span class="en2">We have received your request and receipts. Booking confirmation for each course will be emailed within two business days.</span></p>
+      <p class="sub" id="doneSub" style="margin:0 0 10px">تم استلام طلبك وإيصالات السداد. سنراجع البيانات ونرسل تأكيد الحجز لكل دورة إلى بريدك الإلكتروني خلال يومَي عمل.<span class="en2">We have received your request and receipts. Booking confirmation for each course will be emailed within two business days.</span></p>
       <p class="sub" style="margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff7e6;border:1px solid #f0dcb0;color:#6b5421;font-size:13.5px">📩 إذا ما وصلك إيميل التأكيد، تفقّدي مجلد <b>البريد غير المرغوب (Spam)</b> واضغطي «ليس رسالة غير مرغوب فيها» عشان توصلك رسائلنا الجاية.<span class="en2">If the confirmation email doesn’t arrive, check your <b>Spam</b> folder and mark it as “Not spam” so our next emails reach your inbox.</span></p>
       <div class="cal" id="calBox"></div>
       <p class="paid-tot" id="paidTot" hidden></p>
@@ -1418,8 +1426,101 @@ function show(i){
   renderRail(); window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* ===== منع تكرار التسجيل بنفس الهوية + تعديل الطلب السابق ===== */
+var DUP={key:"",res:null}, EDIT_DONE_ONLY=false, DUP_EDITED=[];
+var DUP_WA="https://wa.me/966568587031?text="+encodeURIComponent("السلام عليكم، أرغب بتعديل تسجيلي السابق");
+function dupId(){return latinDigits($("nationalId").value).replace(/\D/g,"")}
+function dupCodes(){return picked().filter(function(c){return c!=="OTHER"})}
+function dupKey(){return [dupId(),normMobile($("mobile").value),dupCodes().join(",")].join("|")}
+function dupRun(go){
+  var codes=dupCodes();
+  $("dupBox").hidden=true;
+  if(!live||!codes.length){go();return}
+  var k=dupKey();
+  if(DUP.key===k&&DUP.res&&!(DUP.res.conflicts||[]).length){go();return}
+  var btn=$("next"); btn.disabled=true;
+  function done(r){
+    btn.disabled=false;
+    if(!r||!r.idCheck){go();return}          // السكربت لم يُحدَّث بعد: نكمل كالمعتاد
+    DUP.key=k; DUP.res=r;
+    if(!(r.conflicts||[]).length){go();return}
+    dupShow(r);
+  }
+  google.script.run.withSuccessHandler(done).withFailureHandler(function(){done(null)})
+    .checkIdentity({nationalId:dupId(),mobile:normMobile($("mobile").value),codes:codes,orderKey:ORDER?ORDER.key:""});
+}
+function dupName(code){var c=byCode(code);return c?code+" — "+c.ar:code}
+function dupShow(r){
+  var box=$("dupBox"), h='';
+  h+='<p class="msg-t">⚠️ رقم الهوية مسجّل مسبقًا'+en2("This ID is already registered")+'</p>';
+  if(r.verified){
+    h+='<p style="margin:0">لا يمكن التسجيل مرتين بنفس الهوية في نفس الدورة. تقدرين تعدّلين طلبك السابق بدل ما تسجلين من جديد.'+en2("You can't register twice with the same ID for the same course. You can edit your previous registration instead.")+'</p>';
+    r.conflicts.forEach(function(x){
+      var cur=sessOf(x.code), change=cur&&x.sessKey&&cur.key!==x.sessKey;
+      h+='<div class="dup-i"><b>'+esc(dupName(x.code))+'</b>'+
+        '<small>رقم الطلب <span dir="ltr">'+esc(x.ref)+'</span> · '+esc(x.sessLabel||"")+' · الحالة: '+esc(x.status||"")+'</small>'+
+        (change?'<p style="margin:8px 0 0;font-size:13.5px">الموعد الجديد اللي اخترتيه: <b style="display:inline">'+esc(x.code+" "+cur.label)+'</b><br><small>تغيير الموعد يحتاج مراجعة المنسقة قبل التأكيد.</small></p>':'')+
+        '<div class="dup-acts"><button type="button" class="btn main" data-dup-edit="'+esc(x.ref)+'" data-dup-code="'+esc(x.code)+'">'+(change?'تحديث بياناتي وتغيير الموعد':'تحديث بياناتي في هذا الطلب')+en2(change?"Update my details & date":"Update my details")+'</button>'+
+        '<button type="button" class="btn" data-dup-drop="'+esc(x.code)+'">إزالة الدورة من التسجيل الجديد'+en2("Remove this course from the new registration")+'</button></div>'+
+        '<div data-dup-msg="'+esc(x.code)+'"></div></div>';
+    });
+  }else{
+    h+='<p style="margin:0">رقم الهوية هذا مسجّل في: <b style="display:inline">'+r.conflicts.map(function(x){return esc(x.code)}).join("، ")+'</b> برقم جوال مختلف، ولا يمكن التسجيل مرتين بنفس الهوية. إذا كان الطلب لك وتبين تعديله، تواصلي معنا.'+en2("This ID is already registered for this course with a different mobile number. To edit it, contact us.")+'</p>'+
+      '<div class="dup-acts"><a class="btn main" href="'+DUP_WA+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">تواصل عبر واتساب'+en2("Contact on WhatsApp")+'</a>'+
+      r.conflicts.map(function(x){return '<button type="button" class="btn" data-dup-drop="'+esc(x.code)+'">إزالة '+esc(x.code)+' من التسجيل'+en2("Remove "+x.code)+'</button>'}).join("")+'</div>';
+  }
+  box.innerHTML=h; box.hidden=false; box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function dupDrop(code){
+  var el=document.querySelector('[name="course"][value="'+code+'"]');
+  if(el&&el.checked){el.checked=false;el.dispatchEvent(new Event("change",{bubbles:true}))}
+  DUP.res&&(DUP.res.conflicts=DUP.res.conflicts.filter(function(x){return x.code!==code}));
+  if(DUP.res&&DUP.res.conflicts.length){dupShow(DUP.res);return}
+  $("dupBox").hidden=true; DUP.key="";
+  if(!picked().length){
+    if(DUP_EDITED.length){dupFinish();return}
+    show(2);return
+  }
+  dupRun(function(){show(nextOf(1))});
+}
+function dupEdit(ref,code,btn){
+  var msg=document.querySelector('[data-dup-msg="'+code+'"]'), cur=sessOf(code), c=byCode(code), L=c?lineFor(c):null;
+  btn.disabled=true; btn.textContent="جاري الحفظ… · Saving…";
+  var q=Object.assign({},personData(),{ref:ref,code:code,nationalId:dupId(),mobile:normMobile($("mobile").value),
+    sessionKey:cur?cur.key:"",sessionLabel:cur?code+" "+cur.label:"",provider:L?L.provName:"",attendance:L?L.att:""});
+  function bad(t){btn.disabled=false;btn.textContent="إعادة المحاولة · Retry";if(msg)msg.innerHTML='<p class="dup-err" style="margin:8px 0 0">'+t+'</p>'}
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||!r.ok){
+      if(r&&r.error==="price_change") return bad('تغيير جهة الشهادة أو طريقة الحضور يغيّر السعر، يُرجى التواصل معنا عبر واتساب · Changing accreditation or attendance changes the price — please contact us');
+      if(r&&r.error==="session_full") return bad('الموعد الجديد مكتمل، اختاري موعدًا آخر · The new date is full, please pick another');
+      return bad('تعذّر حفظ التعديل، يُرجى المحاولة أو التواصل معنا · Could not save, please retry or contact us');
+    }
+    DUP_EDITED.push({ref:ref,code:code,review:!!r.review,label:cur?code+" "+cur.label:""});
+    try{window.rhTrack&&rhTrack("تعديل طلب")}catch(e){}
+    dupDrop(code);
+  }).withFailureHandler(function(){bad('تعذّر الاتصال، يُرجى المحاولة مرة أخرى · Connection error, please try again')}).editRegistration(q);
+}
+function dupFinish(){
+  EDIT_DONE_ONLY=true;
+  $("doneTitle").innerHTML='تم تحديث طلبك'+en2("Your registration has been updated");
+  $("refno").textContent=DUP_EDITED.map(function(x){return x.ref}).join(" · ");
+  $("calBox").innerHTML=DUP_EDITED.map(function(x){return '<div class="cal-i"><span class="tx"><b><span class="cc">'+esc(x.code)+'</span>'+(x.review?'تم استلام طلب تغيير الموعد · Date change received':'تم تحديث البيانات · Details updated')+'</b><small>'+esc(x.label)+(x.review?' — بانتظار مراجعة المنسقة · Pending review':'')+'</small></span></div>'}).join("");
+  $("paidTot").hidden=true;
+  $("doneSub").innerHTML=(DUP_EDITED.some(function(x){return x.review})?'تم حفظ تعديلك. تغيير الموعد يحتاج مراجعة المنسقة، وبيوصلك تأكيد على بريدك.':'تم حفظ تعديل بياناتك على طلبك السابق، وما تحتاجين تسجلين من جديد.')+en2("Your changes were saved to your previous registration.");
+  var gw=$("courseGroupsWrap"); if(gw) gw.hidden=true;
+  draftClear();
+  steps.forEach(function(s){s.hidden=true}); var pf0=document.querySelector(".rh-pfoot"); if(pf0) pf0.style.display="none";
+  $("done").hidden=false; $("actions").hidden=true; $("rail").hidden=true;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("dupBox").addEventListener("click",function(e){
+  var b=e.target.closest("[data-dup-edit],[data-dup-drop]"); if(!b) return;
+  if(b.hasAttribute("data-dup-edit")) dupEdit(b.getAttribute("data-dup-edit"),b.getAttribute("data-dup-code"),b);
+  else dupDrop(b.getAttribute("data-dup-drop"));
+});
 $("next").onclick=function(){
   if(!check(step)) return;
+  if(step===1&&!freeBrowse&&!EDIT_DONE_ONLY){dupRun(function(){show(nextOf(1))});return}
   if(step===5){
     if(!PERSON_CONFIRMED&&!freeBrowse){fail($("reviewPerson"),"يُرجى تأكيد بياناتك الشخصية قبل المتابعة");$("reviewPerson").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(selCourses().some(function(c){return lineFor(c).sha>0&&printChoice(c.code)===null})&&!(ORDER&&doneCount())){fail($("rvPrint"),"يُرجى اختيار «أرغب» أو «لا أرغب» لطباعة البطاقة · Please choose whether you want the printed card");$("rvPrint").scrollIntoView({behavior:"smooth",block:"center"});return}
@@ -1782,7 +1883,7 @@ function submitItem(k){
   }
   function bad(){btn.disabled=false;btn.textContent="إعادة المحاولة · Retry";payFail(k,"go","تعذّر الإرسال، يُرجى المحاولة مرة أخرى · Could not send, please try again")}
   if(!live){setTimeout(function(){ok({ref:"MH-"+(54+k),orderId:"MH-0054"})},600);return}
-  google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else bad()}).withFailureHandler(bad).submitCourse(p);
+  google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else if(res&&res.error==="duplicate"){btn.textContent="مسجّلة مسبقًا · Already registered";payFail(k,"go","هذه الدورة مسجّلة مسبقًا برقم هويتك"+(res.ref?" (طلب "+res.ref+")":"")+". لا يمكن التسجيل مرتين، وللتعديل تواصلي معنا عبر واتساب 0568587031 · This course is already registered with your ID")}else bad()}).withFailureHandler(bad).submitCourse(p);
 }
 function orderSave(){
   try{
