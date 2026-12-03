@@ -283,7 +283,7 @@ details.adv[open]>summary{margin-bottom:12px}
         <div class="seg" id="shPresets"><button type="button" data-preset="resus">دورات الإنعاش</button><button type="button" data-preset="spec">التخصصية</button><button type="button" data-preset="all">الكل</button><button type="button" data-preset="none">إلغاء الكل</button></div>
         <div class="shlist" id="shList"></div>
       </div></details>
-      <details class="s-fold"><summary>السعر والكود</summary><div class="fold-b">
+      <details class="s-fold" style="display:none"><summary>السعر والكود</summary><div class="fold-b">
         <label class="sw"><input type="checkbox" id="schPrice"><div><b>إظهار الأسعار</b><span>لو شلته تطلع المواعيد بدون أسعار</span></div></label>
         <label class="sw"><input type="checkbox" id="schOld"><div><b>السعر قبل الخصم مشطوب</b><span>في أشكال البطاقات</span></div></label>
         <label class="sw"><input type="checkbox" id="schCode"><div><b id="schCodeLbl">كود الخصم</b><span id="schCodeSub"></span></div></label>
@@ -323,10 +323,10 @@ details.adv[open]>summary{margin-bottom:12px}
         <div class="seg" id="cmSize"></div>
         <h3 style="margin-top:6px;display:none">شعار JOL</h3>
         <div class="seg" id="cmJol" style="display:none"></div>
-        <label class="chk"><input type="checkbox" id="cmShowPrice"> إظهار السعر</label>
-        <label class="chk"><input type="checkbox" id="cmShowOld"> السعر قبل الخصم مشطوب</label>
-        <label class="chk"><input type="checkbox" id="cmShowQr"> باركود التسجيل (تقدر تسحبه لأي مكان)</label>
-        <label class="chk"><input type="checkbox" id="cmShowCode"> إظهار كود الخصم <span class="note" id="cmCodeNote"></span></label>
+        <label class="chk" style="display:none"><input type="checkbox" id="cmShowPrice"> إظهار السعر</label>
+        <label class="chk" style="display:none"><input type="checkbox" id="cmShowOld"> السعر قبل الخصم مشطوب</label>
+        <label class="chk" style="display:none"><input type="checkbox" id="cmShowQr"> باركود التسجيل (تقدر تسحبه لأي مكان)</label>
+        <label class="chk" style="display:none"><input type="checkbox" id="cmShowCode"> إظهار كود الخصم <span class="note" id="cmCodeNote"></span></label>
         <p class="note">اضغط ضغطتين على أي كلام في التصميم عشان تعدله (الاسم، الموعد، السعر، الرقم).</p>
       </div>
       <details class="adv" id="cmMore"><summary>بيانات التصميم: الدورة، الموعد، السعر، التواصل</summary><div class="grid" style="gap:14px">
@@ -599,15 +599,17 @@ const EDITOR=(()=>{
    if(b.dataset.jmode&&sel&&sel.startsWith('u:')){const id=sel.slice(2).replace(/#\d+$/,'');const el=(O.__add||[]).find(x=>x.id===id);if(el&&el.mode!==b.dataset.jmode){push(true);el.mode=b.dataset.jmode;if(el.mode==='bg'){el.x=cv.width/2;el.y=cv.height/2;}delete O[sel];persist();redraw();setTimeout(openSheet,120);}return}
    if(a==='close'){deselect();return}
    if(a==='undo'){undo();return}
+   if(a==='hide'&&sel&&o.off&&o.off(sel)){deselect();setTimeout(()=>{pend=true;renderBar();},60);return}
    if(a==='hide'){if(sel&&sel.startsWith('u:')){push(true);const id=sel.slice(2).replace(/#\d+$/,'');const A=ov();A.__add=(A.__add||[]).filter(e=>e.id!==id);delete A[sel];persist();deselect();redraw();pend=true;return}set(x=>x.hide=true,true);deselect();pend=true;return}
    if(a==='reset'){push(true);delete O[sel];persist();redraw();setTimeout(openSheet,60);return}
    if(a==='nocol'){set(x=>delete x.col,true);setTimeout(openSheet,60)}});
   function renderBar(){const hidden=recs().filter(x=>x.hide);const edited=Object.keys(ALL[o.key()]||{}).filter(k=>k!=='__add'||(ALL[o.key()].__add||[]).length).length;
-   let h=`<p class="edhint">اضغط مرة على أي عنصر عشان تحركه، وضغطتين عشان تعدل حجمه وشفافيته ونصه وتباعده أو تحذفه.</p><select class="edbtn edadd" aria-label="إضافة عنصر"><option value="">+ إضافة عنصر</option><option value="box">مربع نص</option><option value="sha">شعار جمعية القلب</option><option value="jol">شعار JOL</option></select><button type="button" class="edbtn" data-act="undo"${stack().length?'':' disabled'}>↶ تراجع</button>`;
+   let h=`<p class="edhint">اضغط مرة على أي عنصر عشان تحركه، وضغطتين عشان تعدل حجمه وشفافيته ونصه وتباعده أو تحذفه.</p><select class="edbtn edadd" aria-label="إضافة عنصر"><option value="">+ إضافة عنصر</option><option value="box">مربع نص</option><option value="sha">شعار جمعية القلب</option><option value="jol">شعار JOL</option>${o.menu?'<optgroup label="إظهار وإخفاء">'+o.menu().map(([k,n])=>`<option value="t:${esc(k)}">${esc(n)}</option>`).join('')+'</optgroup>':''}</select><button type="button" class="edbtn" data-act="undo"${stack().length?'':' disabled'}>↶ تراجع</button>`;
    if(edited)h+=`<button type="button" class="edbtn" data-act="all">رجوع للتصميم الأصلي</button>`;
    if(hidden.length)h+=hidden.map(x=>`<button type="button" class="edbtn" data-show="${esc(x.id)}">إرجاع ${esc(nameOf(x))}</button>`).join('');
    bar.innerHTML=h}
-  bar.addEventListener('change',e=>{const s=e.target.closest('.edadd');if(!s||!s.value)return;const type=s.value;s.value='';push(true);const P=(o.palette&&o.palette())||{};const W=cv.width,H=cv.height,u=W/1080;const id=Date.now().toString(36);
+  bar.addEventListener('change',e=>{const s=e.target.closest('.edadd');if(!s||!s.value)return;const type=s.value;s.value='';
+   if(type.startsWith('t:')){if(o.menuSet)o.menuSet(type.slice(2));setTimeout(()=>{pend=true;renderBar();},60);return}push(true);const P=(o.palette&&o.palette())||{};const W=cv.width,H=cv.height,u=W/1080;const id=Date.now().toString(36);
    if(type==='sha'||type==='jol'){const dk=P.dark!=null?!!P.dark:P.boxInk==='#073A2F';const im={id,type,x:W/2,y:H/2,h:Math.round((type==='sha'?120:96)*u),dark:dk};const A=ov();A.__add=(A.__add||[]).concat(im);persist();sel='u:'+id;wrapEl.classList.add('sel');redraw();setTimeout(()=>{show();openSheet()},160);return}
    const el={id,type,x:W/2,y:H/2,fill:type==='box'?(P.boxInk||'#FFFFFF'):(type==='text'?(P.ink||'#2F3B33'):(P.accent||'#C8553D')),bg:P.accent||'#2F3B33',size:Math.round(56*u),text:type==='box'?'نص مميز':'اكتب هنا',w:type==='line'?Math.round(320*u):Math.round(220*u),h:type==='line'?Math.round(8*u):Math.round(type==='circle'?220*u:140*u)};
    const A=ov();A.__add=(A.__add||[]).concat(el);persist();sel='u:'+id;wrapEl.classList.add('sel');redraw();setTimeout(()=>{show();openSheet()},120);});
@@ -615,7 +617,7 @@ const EDITOR=(()=>{
    if(b.dataset.show){push(true);const x=O[b.dataset.show];if(x)delete x.hide;persist();redraw();pend=true;return}
    if(b.dataset.act==='undo'){undo();return}
    if(b.dataset.act==='all'){push(true);delete ALL[o.key()];persist();deselect();redraw();pend=true}});
-  const api={refresh(){const k=o.key();if(k!==lastKey){lastKey=k;deselect();pend=true}else if(sel&&!cur()){deselect();pend=true}show()},close(){if(!sheet.hidden){deselect();return true}return false}};renderBar();return api}
+  const api={refresh(){if(o.menu)pend=true;const k=o.key();if(k!==lastKey){lastKey=k;deselect();pend=true}else if(sel&&!cur()){deselect();pend=true}show()},close(){if(!sheet.hidden){deselect();return true}return false}};renderBar();return api}
  /* JOL partner logo: "logo" sits on a white chip, "bg" is a large faint watermark */
  const JOLI={img:null,tint:{}};
  function jolImg(){if(!JOLI.img&&window.JOL_SRC){const i=new Image();i.src=window.JOL_SRC;JOLI.img=i}return JOLI.img&&JOLI.img.complete&&JOLI.img.naturalWidth?JOLI.img:null}
@@ -687,6 +689,16 @@ function cmQR(c,W,H){if(typeof qrcode!=='function')return;let q;try{q=qrcode(0,'
   EDITOR.g(c,'qr',()=>{c.save();c.fillStyle='#FFFFFF';rr(c,x,y,S2,S2+S2*0.2,S2*0.08);c.fill();const n=q.getModuleCount(),cell=(S2-pad*2)/n;c.fillStyle='#073A2F';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(x+pad+k*cell,y+pad+r*cell,Math.ceil(cell),Math.ceil(cell));
     c.font='800 '+Math.round(S2*0.1)+'px Almarai, sans-serif';c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillStyle='#073A2F';c.fillText((window.SH&&window.SH.qr==='wa')?'امسح وتواصل':'امسح وسجّل',x+S2/2,y+S2+S2*0.09);c.restore();});}
 let CMQ_Y=0,CMQ_U=1;
+window.__CM_TG={opts(){const o=[],m=C.meta,qw=window.SH&&window.SH.qr==='wa';
+  o.push(m.showPrice?['price','إخفاء السعر']:['price','إظهار السعر']);
+  if(m.showPrice&&m.old)o.push(m.showOld?['old','إخفاء السعر المشطوب']:['old','إظهار السعر المشطوب']);
+  if(C.contact.code)o.push(C.contact.showCode?['code','إخفاء كود الخصم']:['code','كود الخصم '+String(C.contact.code).toUpperCase()]);
+  o.push(C.qrOn===true?['qr','إخفاء الباركود']:['qr','باركود التسجيل']);
+  if(C.qrOn===true)o.push(['qrt',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);
+  return o;},
+ set(k){const m=C.meta;if(k==='qrt'){if(window.SHELL)window.SHELL.setQr(window.SH&&window.SH.qr==='wa'?'link':'wa');return;}
+  if(k==='price')m.showPrice=!m.showPrice;else if(k==='old'){m.showOld=!m.showOld;C.oldOn=m.showOld;}else if(k==='code')C.contact.showCode=!C.contact.showCode;else if(k==='qr')C.qrOn=C.qrOn!==true;cmUI();upd();},
+ off(id){const b=String(id).split('#')[0];if((b==='price'||b==='seal')&&C.meta.showPrice)C.meta.showPrice=false;else if(b==='qr'&&C.qrOn===true)C.qrOn=false;else if(b==='codeBox'&&C.contact.showCode)C.contact.showCode=false;else return false;cmUI();upd();return true;}};
 function cmCodeTag(c,cx,cy,u,measure){const P=pal(),dk=isDark(P)||C.style==='ticket',code=String(C.contact.code||'').toUpperCase();
   const cc=C.mode==='course'?cat(C.course.code):null,r=cc?cmRH(cc.code):null,pr=Number(C.meta.price),cp=r&&pr?pr-(r.p-r.cp):0;
   const sub=(C.contact.codeLabel||'كود الخصم')+(cp>0&&cp<pr?' · بالكود '+cp+' ر.س':'');
@@ -1141,7 +1153,7 @@ function upd(){cmSave();cmRender()}
 window.__cmRender=()=>cmRender();
 $('#cmShowPrice').addEventListener('change',e=>{C.meta.showPrice=e.target.checked;upd();});$('#cmShowQr').addEventListener('change',e=>{C.qrOn=e.target.checked;upd();});$('#cmShowOld').addEventListener('change',e=>{C.meta.showOld=e.target.checked;C.oldOn=e.target.checked;upd();});$('#cmShowCode').addEventListener('change',e=>{C.contact.showCode=e.target.checked;upd();});
 $('#cmJol').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;C.jol=b.dataset.v;cmUI();upd();});
-window.__cmEd=EDITOR.attach({canvas:$('#cmCv'),after:$('#cmCv').closest('.preview'),key:()=>'cm:'+C.mode+':'+C.style+':'+sz()[0],redraw:()=>cmRender(),palette:()=>{const p=pal();return{ink:p.ink,accent:p.accent,boxInk:isDark(p)?'#073A2F':'#FFFFFF'};}});
+window.__cmEd=EDITOR.attach({canvas:$('#cmCv'),after:$('#cmCv').closest('.preview'),key:()=>'cm:'+C.mode+':'+C.style+':'+sz()[0],redraw:()=>cmRender(),palette:()=>{const p=pal();return{ink:p.ink,accent:p.accent,boxInk:isDark(p)?'#073A2F':'#FFFFFF'};},menu:()=>window.__CM_TG?window.__CM_TG.opts():[],menuSet:k=>window.__CM_TG&&window.__CM_TG.set(k),off:id=>!!(window.__CM_TG&&window.__CM_TG.off(id))});
 const panel=$('#p-courses');
 panel.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.o)return;const o=C[t.dataset.o];o[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;upd()});
 panel.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.o&&t.type==='checkbox'){C[t.dataset.o][t.dataset.k]=t.checked;upd()}});
@@ -1391,9 +1403,17 @@ if(codeText()&&!S.codeSeen){S.code=true;S.codeSeen=true;saveS();}
 byId('meCopy').addEventListener('click',()=>copyTxt(checkLink(S.link).url,'انسخ الرابط'));
 byId('meMsg').addEventListener('click',()=>{const o=opts();const ph=normPhone(S.phone);
   const msg=`دورات ${shCity()} لشهر ${MONTHS_AR[monthIdx()]} 🩺\n${dynPd().codes.join(' · ')}${S.code?`\nكود الخصم: ${o.codeText}`:''}\n\nسجّل من هنا:\n${o.link}\n\nللاستفسار واتساب: ${o.phoneDisp}${ph?`\nhttps://wa.me/${ph.intl}`:''}`;copyTxt(msg,'انسخت الرسالة، الصقها مع التصميم');});
+window.__RH_TG={list(){const o=[],ct=codeText(),qw=window.SH&&window.SH.qr==='wa';
+  o.push(S.noPrice?['price','إظهار الأسعار']:['price','إخفاء الأسعار']);
+  if(!S.noPrice)o.push(S.old?['old','إخفاء السعر المشطوب']:['old','إظهار السعر المشطوب']);
+  if(ct)o.push(S.code?['code','إخفاء كود الخصم']:['code','كود الخصم '+ct]);
+  o.push(['qr',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);return o;},
+ opts(){return this.list().map(([k,n])=>'<option value="tg:'+k+'">'+n+'</option>').join('');},
+ set(k){if(k==='qr'){if(window.SHELL)window.SHELL.setQr(window.SH&&window.SH.qr==='wa'?'link':'wa');return;}if(k==='price')S.noPrice=!S.noPrice;else if(k==='old')S.old=!S.old;else if(k==='code')S.code=!S.code;refresh(true);},
+ off(id){const b=String(id).split('#')[0];if(b==='codeBox'&&S.code){S.code=false;refresh(true);return true;}return false;}};
 window.SCHED={draw,refresh,codeText,state:()=>S,download:async()=>{const{Pd,sz,st}=cur();const c=document.createElement('canvas');drawPoster(c,Pd,st,sz,opts());offer(`rawanhub-${shCity()==='مكة'?'makkah':'jeddah'}-${Pd.file}-${st}-${sz.k}.png`,await toBlob(c));},codes:()=>{loadCity();return Object.keys(C).map(k=>({code:k,ar:C[k].ar,n:C[k].d.length}));}};
 
-window.__schEd=EDITOR.attach({canvas:byId('schCv'),after:byId('schCv').closest('.preview'),key:()=>{const{Pd,sz,st}=cur();return 'sch:'+Pd.k+':'+st+':'+sz.k},redraw:()=>draw(),palette:()=>{const p=P[cur().st]||P.story;return{ink:p.name,accent:p.hl,boxInk:p.pInk||'#FFFFFF'};}});
+window.__schEd=EDITOR.attach({canvas:byId('schCv'),after:byId('schCv').closest('.preview'),key:()=>{const{Pd,sz,st}=cur();return 'sch:'+Pd.k+':'+st+':'+sz.k},redraw:()=>draw(),palette:()=>{const p=P[cur().st]||P.story;return{ink:p.name,accent:p.hl,boxInk:p.pInk||'#FFFFFF'};},menu:()=>window.__RH_TG?window.__RH_TG.list():[],menuSet:k=>window.__RH_TG&&window.__RH_TG.set(k),off:id=>!!(window.__RH_TG&&window.__RH_TG.off(id))});
 refresh(true);
 if(document.fonts){Promise.all(['800 40px Almarai','700 40px Almarai','800 40px Outfit','600 40px Outfit'].map(f=>document.fonts.load(f,'روان 0123 BLS'))).then(draw,draw);document.fonts.ready.then(draw);}
 
@@ -1466,6 +1486,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const b=e.target.closest('#shList [data-code]');if(!b)return;const s=new Set(sel());if(b.checked)s.add(b.dataset.code);else s.delete(b.dataset.code);SH.sel[SH.city]=courses().map(x=>x.code).filter(c=>s.has(c));apply();});
 byId('shDl').addEventListener('click',()=>{if(isCal()){const h=byId('calHost');if(h&&h.__export)h.__export();}else if(window.SCHED)window.SCHED.download();});
 window.SHELL={
+  setQr(v){SH.qr=v==='wa'?'wa':'link';apply();if(window.__cmRender)window.__cmRender();},
   onMe(){if(window.__cmRender)clearTimeout(window.__cmT),window.__cmT=setTimeout(()=>window.__cmRender(),250);const f=byId('meFone'),c=byId('meCode');const ph=f&&f.value.trim(),cd=c&&c.value.trim();const sub=byId('meSub');if(sub)sub.textContent=ph?`رقمك ${ph}${cd?' · كودك '+cd.toUpperCase():''}`:'رقمك ورابط التسجيل وكودك، تطلع في كل التصاميم';if(cur==='posters'&&isCal())pushCal();},
   dense(Pd){const w=byId('shWarn');if(!w||isCal())return;const n=Pd.codes.reduce((a,k)=>a+((window.RH_SCHED_DATA||[]).find(x=>x.city===SH.city&&x.code===k)||{d:[]}).d.length,0);
     let m='';if(!Pd.codes.length)m='اختر دورة وحدة على الأقل من «الدورات في البوستر».';else if(SH.size==='square'&&(n>20||Pd.codes.length>6))m='الدورات كثيرة على المربع والخط بيصغر. شيل بعض الدورات، أو اختر المقاس الطولي.';else if(n>34||Pd.codes.length>9)m='الدورات كثيرة والخط بيصغر. الأفضل تقسمها على بوسترين: الإنعاش، والتخصصية.';
@@ -2818,7 +2839,7 @@ function panel(){
   cv.style.touchAction=SEL?'none':'pan-y pinch-zoom';
   const L=layer();let h='';
   const top=`<div class="tools"><button class="btn sm ghost" type="button" id="undoBtn"${UNDO.length?'':' disabled'}>تراجع</button>
-    <select id="addSel" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">مربع نص</option><option value="partner">شعار JOL</option><option value="partnerBg">شعار JOL خلفية باهتة</option></select></div>`;
+    <select id="addSel" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">مربع نص</option><option value="partner">شعار JOL</option><option value="partnerBg">شعار JOL خلفية باهتة</option>${window.__RH_TG?'<optgroup label="إظهار وإخفاء">'+window.__RH_TG.opts()+'</optgroup>':''}</select></div>`;
   const hit=selHit();
   if(!SEL||!hit){
     const hidden=Object.entries(L.blocks).filter(([k,o])=>o.hide&&BLABEL[k]);
@@ -2829,7 +2850,7 @@ function panel(){
   }else{h=top+`<div class="head"><div class="lbl">محدد: ${elName()}</div><div class="tools"><button class="btn sm" type="button" data-act2="openSheet">تعديل</button><button class="btn sm ghost" type="button" data-act2="deselect">إلغاء التحديد</button></div></div>`;}
   P_.innerHTML=h;
   __R.getElementById('undoBtn').onclick=undo;
-  __R.getElementById('addSel').onchange=ev=>{const v=ev.target.value;ev.target.value='';addEl(v);if(v==='text'||v==='number')openSheet();};
+  __R.getElementById('addSel').onchange=ev=>{const v=ev.target.value;ev.target.value='';if(v.indexOf('tg:')===0){if(window.__RH_TG)window.__RH_TG.set(v.slice(3));return;}addEl(v);if(v==='text'||v==='number')openSheet();};
   renderSheet();
 }
 let dirty=false;const mark=()=>{if(!dirty){pushUndo();dirty=true;}};
