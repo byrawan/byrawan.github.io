@@ -144,6 +144,7 @@ html[dir=ltr] .hero-art img{transform:scaleX(-1)}
 .pt-ids small{color:var(--muted);font-size:.76rem}.pt-ids b{color:var(--green);font-size:1rem;overflow-wrap:anywhere}.pt-lnk{font-size:.84rem!important;font-weight:600}
 .pt-copy{justify-self:start;border:1px solid var(--line2);background:var(--soft);border-radius:999px;padding:2px 12px;font:600 .78rem var(--body);color:var(--green);cursor:pointer}
 .pt-grp{display:inline-flex;background:#1f8f50!important;border-color:#1f8f50!important;color:#fff!important}
+.pt-lib{display:inline-flex;align-items:center;gap:8px;background:#073a2f!important;border-color:#dfb072!important;color:#f4d7a3!important;margin-inline-end:8px}.pt-lib b{font-weight:800}
 .pt-tdet{margin-top:12px}.pt-tdet summary{cursor:pointer;font-weight:700;color:var(--green)}
 .pt-tease{margin:6px 0 10px;color:var(--gold-d);font-weight:600}
 html[lang=en] .pt-ar{display:none}html:not([lang=en]) .pt-en{display:none}.pt-en{text-align:left}
@@ -892,7 +893,8 @@ function ptTerms(r){ return '<div class="pt-ar">'+r.terms+'</div>'+(r.termsEn?'<
 function ptRefresh(){ if(!PT_LAST) return; if(PT_LAST.state!=="active") return ptRender(PT_LAST); ptShow(ptCard(PT_LAST)); }
 function ptCard(r){
  return '<div class="pt-card pt-active"><p class="pt-hi">'+localized("أهلًا ","Hi ")+'<b>'+ptEsc(r.name)+'</b></p><div class="pt-ids"><div><small>'+localized("كودك","Your code")+'</small><b dir="ltr">'+ptEsc(r.code)+'</b></div><div><small>'+localized("رابطك","Your link")+'</small><b dir="ltr" class="pt-lnk">'+ptEsc(r.link)+'</b><button type="button" class="pt-copy" data-copy="'+ptEsc(r.link)+'">'+localized("نسخ","Copy")+'</button></div></div>'
-  +'<a class="btn pt-grp" href="'+ptEsc(r.group)+'" target="_blank" rel="noopener">'+localized("قروب الشركاء على واتساب","Partners WhatsApp group")+'</a>'
+  +'<a class="btn pt-lib" href="https://byrawan.github.io/library/#p-'+String(r.code||'').toLowerCase().replace(/[^a-z0-9-]/g,'')+'" target="_blank" rel="noopener">📚 <b>'+localized("مكتبة المحتوى","Content library")+'</b></a>'
+   +'<a class="btn pt-grp" href="'+ptEsc(r.group)+'" target="_blank" rel="noopener">'+localized("قروب الشركاء على واتساب","Partners WhatsApp group")+'</a>'
   +'<details class="pt-tdet"><summary>'+localized("طريقة العمل والعمولة","Program terms & commission")+'</summary><div class="pt-tx">'+ptTerms(r)+'</div></details>'+ptOut()+'</div>';
 }function ptRender(r){
  PT_LAST=r;
