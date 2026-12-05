@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Rawan Hub teaser</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{--W:1080px;--H:1920px;--cy:860px;--cream:#FBF8F2;--gold:#DFB072;--gold2:#F4D7A3;--gold3:#BB8749;--green:#0E5544;--deep:#06261E;--red:#8E1119}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:var(--W);height:var(--H);overflow:hidden;background:#000}
+  #st{position:relative;width:var(--W);height:var(--H);overflow:hidden;background:var(--cream);font-family:'IBM Plex Sans Arabic',sans-serif;color:#2A2A2A}
+  .abs{position:absolute}
+  /* soft paper glow + vignette */
+  #glow{inset:0;background:radial-gradient(ellipse 70% 45% at 50% 42%,#fff 0,rgba(255,255,255,0) 70%),radial-gradient(ellipse 120% 90% at 50% 50%,rgba(0,0,0,0) 55%,rgba(60,40,10,.18) 100%)}
+  /* mystery logo */
+  #mys{left:50%;top:calc(var(--cy) - 630px);width:640px;height:520px;margin-left:-320px}
+  #mys .lg{position:absolute;left:50%;top:50%;width:470px;height:auto;transform:translate(-58%,-50%);filter:blur(9px) saturate(.8);opacity:.75}
+  #mys .frost{position:absolute;left:50%;top:50%;width:430px;height:430px;margin:-215px 0 0 -215px;border-radius:50%;background:radial-gradient(circle,rgba(251,248,242,.92) 0,rgba(251,248,242,.7) 55%,rgba(251,248,242,.15) 72%,rgba(251,248,242,0) 75%)}
+  #mys .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 330px/1 'Alexandria';
+          background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 45%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+          filter:drop-shadow(0 14px 22px rgba(120,80,20,.35))}
+  #mys .ring{position:absolute;left:50%;top:50%;width:470px;height:470px;margin:-235px 0 0 -235px;border-radius:50%;border:3px solid rgba(223,176,114,.55)}
+  /* ribbon */
+  #band{left:0;right:0;top:calc(var(--cy) - 69px);height:150px}
+  .half{position:absolute;top:0;bottom:0;background:url(rib-band.webp) center/100% 100% no-repeat;
+        -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 160px);mask-image:linear-gradient(90deg,transparent 0,#000 160px)}
+  .hl{left:0;right:50%}.hr{left:50%;right:0}
+  #bow{left:50%;top:calc(var(--cy) - 115px);width:668px;margin-left:-334px}
+  #sc{left:50%;top:calc(var(--cy) + 470px);width:230px;margin:-59px 0 0 -115px}
+  #sc img{width:100%;display:block;filter:drop-shadow(0 12px 16px rgba(80,55,10,.35))}
+  /* countdown */
+  #cd{left:0;right:0;top:calc(var(--cy) + 610px);display:flex;justify-content:center;gap:26px;direction:ltr}
+  .box{width:180px;text-align:center}
+  .box b{display:block;height:170px;border-radius:30px;background:linear-gradient(180deg,#0E5544,#073528);color:var(--gold2);
+         font:700 104px/170px 'Montserrat';box-shadow:0 14px 30px rgba(6,38,30,.28),inset 0 1px 0 rgba(255,255,255,.12);position:relative;overflow:hidden}
+  .box b:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.25)}
+  .box small{display:block;margin-top:14px;font:600 34px/1 'IBM Plex Sans Arabic';color:#4E5E53}
+  .box.q b{font-family:'Alexandria';font-weight:800}
+  /* captions */
+  .cap{left:60px;right:60px;text-align:center;font:700 74px/1.35 'Alexandria';color:#173A30}
+  .cap em{font-style:normal;color:var(--red)}
+  #capTop{top:130px}
+  #capTop2{top:150px}
+  #night{inset:0;background:#050807}
+  #intro{left:60px;right:60px;top:calc(var(--cy) - 120px);text-align:center;font:700 86px/1.4 'Alexandria';color:var(--cream)}
+  #flash{inset:0;background:#fff}
+  /* end card */
+  #end{inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,#0E5544 0,#06261E 70%,#03150F 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--cream)}
+  #end .eq{font:800 300px/1 'Alexandria';background:linear-gradient(180deg,var(--gold2),var(--gold) 50%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:40px}
+  #end h1{font:800 92px/1.35 'Alexandria';margin:0 60px}
+  #end h1 span{color:var(--gold)}
+  #end p{font:500 46px/1.5 'IBM Plex Sans Arabic';color:#CAD7C5;margin-top:26px}
+  #end .url{margin-top:80px;font:700 54px/1 'Montserrat';letter-spacing:1px;color:var(--gold2);padding:30px 56px;border:2px solid rgba(223,176,114,.6);border-radius:999px;direction:ltr}
+  #end .brand{position:absolute;bottom:120px;font:600 34px/1 'Montserrat';letter-spacing:8px;color:rgba(244,215,163,.55)}
+  #dots{inset:0;pointer-events:none}
+
+  /* ── still (WhatsApp) layouts ── */
+  body.still #capTop2,body.still #night,body.still #intro,body.still #flash,body.still #end{display:none}
+  body.still:not(.sq) #capTop{top:60px;font-size:68px}
+  body.still:not(.sq) #mys{transform:translateY(40px) scale(.86)!important}
+  body.still:not(.sq) #url2{top:calc(var(--cy) + 880px)}
+  body.sq{--H:1080px;--cy:580px}
+  body.sq #capTop{top:34px;font-size:56px}
+  body.sq #mys{top:120px;transform:scale(.6)!important}
+  body.sq #band{height:92px;top:calc(var(--cy) - 40px)}
+  body.sq #bow{top:calc(var(--cy) - 68px);transform:scale(.6)!important;transform-origin:50% 0}
+  body.sq #sc{display:none}
+  body.sq #cd{top:calc(var(--cy) + 225px);transform:scale(.7)!important;transform-origin:50% 0}
+  body.sq #url2{top:auto;bottom:34px;font-size:42px}
+  #url2{left:0;right:0;text-align:center;font:700 54px/1 'Montserrat';color:#0E5544;letter-spacing:1px;display:none}
+  body.still #url2{display:block}
+</style>
+</head>
+<body>
+<div id="st">
+  <div id="glow" class="abs"></div>
+  <div id="cap1" class="cap abs" style="top:170px">فيه شي <em>ينتظرك</em>…</div>
+  <div id="cap2" class="cap abs" style="top:170px">وش هو؟ <em>ما راح نقول</em></div>
+  <div id="capTop" class="cap abs" style="display:none">أول ما تفتح الموقع…<br><em>بيصير شي</em></div>
+  <div id="mys" class="abs"><div class="ring"></div><img class="lg" src="pf-logo-gold.svg" alt=""><div class="frost"></div><div class="q">؟</div></div>
+  <div id="band" class="abs"><span class="half hl" style="transform:scaleX(-1)"></span><span class="half hr"></span></div>
+  <img id="bow" class="abs" src="rib-bow.webp" alt="">
+  <div id="sc" class="abs"><img src="rib-scissors.webp" alt=""></div>
+  <div id="cd" class="abs">
+    <div class="box q"><b id="d">؟؟</b><small>يوم</small></div>
+    <div class="box q"><b id="h">؟؟</b><small>ساعة</small></div>
+    <div class="box"><b id="m">00</b><small>دقيقة</small></div>
+    <div class="box"><b id="s">07</b><small>ثانية</small></div>
+  </div>
+  <div id="url2" class="abs">byrawan.github.io</div>
+  <canvas id="dots" class="abs" width="1080" height="1920"></canvas>
+  <div id="flash" class="abs"></div>
+  <div id="night" class="abs"></div>
+  <div id="intro" class="abs">أول ما تفتح<br>الموقع…</div>
+  <div id="end" class="abs">
+    <div class="eq">؟</div>
+    <h1>افتح الموقع…<br><span>وشوف بنفسك</span></h1>
+    <p>شي ما ينوصف… لازم تشوفه</p>
+    <div class="url">byrawan.github.io</div>
+    <div class="brand">RAWAN HUB</div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);                       // ease out
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;    // ease in-out
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const pad=n=>String(n).padStart(2,'0');
+
+// floating gold dust (deterministic)
+const D=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<70;i++)D.push({x:rnd()*1080,y:rnd()*1920,r:1.5+rnd()*4,v:12+rnd()*30,p:rnd()*6.28});
+function dust(t,a){const c=$('dots'),x=c.getContext('2d');x.clearRect(0,0,1080,1920);if(a<=0)return;
+  D.forEach(d=>{const y=(d.y-d.v*t+1920*4)%1920,al=a*(.25+.35*Math.sin(t*1.6+d.p)**2);
+    x.fillStyle=`rgba(201,150,80,${al})`;x.beginPath();x.arc(d.x+Math.sin(t*.7+d.p)*14,y,d.r,0,7);x.fill();});}
+
+function render(t){
+  // 0–2.3: lights off, intro line
+  $('night').style.opacity=1-eio(lin(t,1.9,2.9));
+  const ia=lin(t,.25,.9)*(1-lin(t,1.9,2.4));
+  $('intro').style.opacity=ia;$('intro').style.transform=`translateY(${(1-eo(lin(t,.25,1.1)))*30}px) scale(${1+.04*lin(t,.25,2.4)})`;
+  // ribbon slides in from both sides
+  const rb=eo(lin(t,2.2,3.3));
+  document.querySelector('.hl').style.transform=`translateX(${-(1-rb)*110}%) scaleX(-1)`;
+  document.querySelector('.hr').style.transform=`translateX(${(1-rb)*110}%)`;
+  // bow drops with bounce
+  const bw=lin(t,3.0,3.7);
+  $('bow').style.opacity=lin(t,3.0,3.15);$('bow').style.transform=`translateY(${(1-back(bw))*-260}px) scale(${.85+.15*back(bw)})`;
+  // mystery logo
+  const ml=lin(t,3.4,4.3),pulse=t>4.3?Math.sin((t-4.3)*3.2)*.025:0;
+  $('mys').style.opacity=eo(ml);$('mys').style.transform=`scale(${.6+.4*back(ml)+pulse})`;
+  document.querySelector('#mys .ring').style.transform=`scale(${1+.18*((t*0.8)%1)})`;
+  document.querySelector('#mys .ring').style.opacity=t>4.3?.9*(1-((t*0.8)%1)):0;
+  document.querySelector('#mys .q').style.transform=`rotate(${Math.sin(t*1.3)*4}deg)`;
+  // countdown appears, seconds tick 07→00 from t=4.5 to 11.5
+  const ca=eo(lin(t,4.0,4.7));
+  $('cd').style.opacity=ca;$('cd').style.transform=`translateY(${(1-ca)*60}px)`;
+  const left=Math.max(0,7-Math.floor(Math.max(0,t-4.5)));
+  $('s').textContent=pad(left);
+  const fr=(t-4.5)%1, kick=t>=4.5&&t<11.6?Math.max(0,1-fr*5):0;
+  $('s').style.transform=`scale(${1+.08*kick})`;
+  $('s').style.color=left<=3&&t>8?`rgb(${244},${Math.round(215-120*kick)},${Math.round(163-120*kick)})`:'';
+  // captions
+  const c1=lin(t,4.8,5.4)*(1-lin(t,7.6,8.0)),c2=lin(t,8.0,8.6)*(1-lin(t,11.2,11.4));
+  $('cap1').style.opacity=c1;$('cap1').style.transform=`translateY(${(1-eo(lin(t,4.8,5.5)))*30}px)`;
+  $('cap2').style.opacity=c2;$('cap2').style.transform=`translateY(${(1-eo(lin(t,8.0,8.7)))*30}px)`;
+  // scissors: hover, then rise and snip at 11.5
+  const sa=lin(t,5.2,6.0),rise=eio(lin(t,10.6,11.35));
+  const snip=t>11.35?Math.sin(lin(t,11.35,11.6)*Math.PI):0;
+  $('sc').style.opacity=sa;
+  $('sc').style.transform=`translateY(${(1-eo(sa))*120 - rise*465 + Math.sin(t*3)*10*(1-rise)}px) rotate(90deg) scaleY(${1-.45*snip})`;
+  // screen shake just before the cut
+  const sh=lin(t,10.0,11.4)*(t<11.5?1:0);
+  $('st').style.transform=`translate(${Math.sin(t*61)*6*sh}px,${Math.cos(t*47)*6*sh}px)`;
+  // flash, then end card
+  $('flash').style.opacity=lin(t,11.5,11.65)*(1-lin(t,11.75,12.3));
+  const ea=lin(t,11.9,12.4);$('end').style.opacity=ea;
+  const eq=lin(t,12.0,12.8);document.querySelector('#end .eq').style.transform=`scale(${.4+.6*back(eq)}) rotate(${Math.sin(t*1.3)*5}deg)`;
+  document.querySelector('#end h1').style.opacity=lin(t,12.4,13.0);document.querySelector('#end h1').style.transform=`translateY(${(1-eo(lin(t,12.4,13.1)))*40}px)`;
+  document.querySelector('#end p').style.opacity=lin(t,13.0,13.6);
+  document.querySelector('#end .url').style.opacity=lin(t,13.4,14.0);document.querySelector('#end .url').style.transform=`scale(${.9+.1*eo(lin(t,13.4,14.0))})`;
+  document.querySelector('#end .brand').style.opacity=lin(t,13.8,14.4);
+  dust(t,lin(t,2.6,3.6)*(1-lin(t,11.5,11.6)));
+}
+
+// still images for WhatsApp: ?still=1 (status 1080×1920) or ?still=sq (1080×1080)
+const q=new URLSearchParams(location.search);
+if(q.get('still')){
+  document.body.classList.add('still');if(q.get('still')==='sq')document.body.classList.add('sq');
+  ['cap1','cap2'].forEach(i=>$(i).style.display='none');$('capTop').style.display='block';
+  render(7.2);$('s').textContent='07';$('st').style.transform='';$('sc').style.transform='rotate(90deg)';
+}else render(+(q.get('t')||6));
+window.render=render;
+</script>
+</body>
+</html>
