@@ -1603,7 +1603,17 @@ function fill(id,v){const el=byId(id);if(el&&!el.value.trim()&&v){el.value=v;el.
 byId('spLogin').addEventListener('submit',async e=>{e.preventDefault();const err=byId('spErr');err.hidden=true;const c=byId('spCode').value.trim().toLowerCase();
   if(!c){err.textContent='اكتب رمز الدخول.';err.hidden=false;return;}
   let h='';try{h=await hash(c);}catch(_){err.textContent='المتصفح ما قدر يتحقق من الرمز. جرب متصفح ثاني.';err.hidden=false;return;}
-  if(!Object.prototype.hasOwnProperty.call(H,h)){err.textContent='الرمز غير صحيح. اكتب كود الخصم الموجود في رابطك.';err.hidden=false;return;}
+  if(!Object.prototype.hasOwnProperty.call(H,h)){
+    // codes not listed here: ask the same server the partners page uses
+    const btn=e.target.querySelector('button[type=submit]');if(btn)btn.disabled=true;let r=null;
+    try{const x=await fetch('https://script.google.com/macros/s/AKfycbxvUBpwEXMsv_tICeW17V7eL4NaSgJjUkC87Sd3NTBoM7yO_fd3oukm_hDV0dsPBdRKzQ/exec',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'partnerLogin',args:[c]})});const j=await x.json();r=j&&j.ok?j.result:null;}catch(_){r=null;}
+    if(btn)btn.disabled=false;
+    if(!r||!r.ok){err.textContent=r&&r.wait?'محاولات كثيرة، حاول بعد ربع ساعة.':'الرمز غير صحيح. اكتب كود الخصم الموجود في رابطك.';err.hidden=false;return;}
+    if(r.state&&r.state!=='active'){err.textContent='كودك لسه ما تفعّل. وافق على طريقة العمل من صفحة الشركاء وبعدها ادخل.';err.hidden=false;return;}
+    const pc=String(r.code||c).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20)||c;
+    ok=true;try{localStorage.setItem(LS,JSON.stringify({via:'partner',c:pc,t:Date.now()}));}catch(_){}
+    const up=pc.toUpperCase();fill('meCode',up);if(up!=='BYRAWAN')fill('meLink','https://byrawan.github.io/courses/?m='+pc);
+    state();hi();go();return;}
   ok=true;try{localStorage.setItem(LS,JSON.stringify({h,t:Date.now()}));}catch(_){}
   const m=H[h];if(m){fill('meCode',m);if(m!=='BYRAWAN')fill('meLink','https://byrawan.github.io/courses/?m='+m.toLowerCase());}
   state();hi();go();});
