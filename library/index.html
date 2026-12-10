@@ -703,7 +703,7 @@ window.__CM_TG={opts(){const o=[],m=C.meta,qw=window.SH&&window.SH.qr==='wa';
   if(m.showPrice&&m.old)o.push(m.showOld?['old','إخفاء السعر المشطوب']:['old','إظهار السعر المشطوب']);
   if(C.contact.code)o.push(C.contact.showCode?['code','إخفاء كود الخصم']:['code','كود الخصم '+String(C.contact.code).toUpperCase()]);
   o.push(C.qrOn===true?['qr','إخفاء الباركود']:['qr','باركود التسجيل']);
-  if(C.qrOn===true&&String((document.getElementById('meFone')||{}).value||'').replace(/\D/g,'').length>=9)o.push(['qrt',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);
+  if(C.qrOn===true&&false)o.push(['qrt',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);
   return o;},
  set(k){const m=C.meta;if(k==='qrt'){if(window.SHELL)window.SHELL.setQr(window.SH&&window.SH.qr==='wa'?'link':'wa');return;}
   if(k==='price')m.showPrice=!m.showPrice;else if(k==='old'){m.showOld=!m.showOld;C.oldOn=m.showOld;}else if(k==='code')C.contact.showCode=!C.contact.showCode;else if(k==='qr')C.qrOn=C.qrOn!==true;cmUI();upd();},
@@ -1419,7 +1419,7 @@ window.__RH_TG={list(){const o=[],ct=codeText(),qw=window.SH&&window.SH.qr==='wa
   o.push(S.noPrice?['price','إظهار الأسعار']:['price','إخفاء الأسعار']);
   if(!S.noPrice)o.push(S.old?['old','إخفاء السعر المشطوب']:['old','إظهار السعر المشطوب']);
   if(ct)o.push(S.code?['code','إخفاء كود الخصم']:['code','كود الخصم '+ct]);
-  if(String((document.getElementById('meFone')||{}).value||'').replace(/\D/g,'').length>=9)o.push(['qr',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);return o;},
+  if(false)o.push(['qr',qw?'الباركود يفتح: رابط التسجيل بدل الواتساب':'الباركود يفتح: واتساب بدل رابط التسجيل']);return o;},
  opts(){return this.list().map(([k,n])=>'<option value="tg:'+k+'">'+n+'</option>').join('');},
  set(k){if(k==='qr'){if(window.SHELL)window.SHELL.setQr(window.SH&&window.SH.qr==='wa'?'link':'wa');return;}if(k==='price')S.noPrice=!S.noPrice;else if(k==='old')S.old=!S.old;else if(k==='code')S.code=!S.code;refresh(true);},
  off(id){const b=String(id).split('#')[0];if(b==='codeBox'&&S.code){S.code=false;refresh(true);return true;}return false;}};
@@ -1516,7 +1516,8 @@ function render(){
     return row+(on?datesRow(x):'');}).join('')||'<p class="note">لا توجد دورات في هذه المدينة.</p>';
   byId('shCount').textContent='';
   // the WhatsApp choice needs the partner's number (from partner-codes.json); without it the QR opens the registration link
-  {const f=byId('meFone'),ph=String(f?f.value:'').replace(/\D/g,'').length>=9,box=byId('shQr').parentNode;if(!ph)SH.qr='link';if(box)box.hidden=!ph;}
+  // her decision 2026-12-04: the QR always opens the registration link (the phone is printed, not in the QR)
+  {const box=byId('shQr').parentNode;SH.qr='link';if(box)box.hidden=true;}
   byId('shQr').innerHTML=[['link','رابط التسجيل'],['wa','محادثة واتساب']].map(([k,n])=>`<button type="button" data-qr="${k}" aria-pressed="${(SH.qr||'link')===k}">${n}</button>`).join('');
   partUI();
   byId('schBox').hidden=isCal();byId('calSlot').hidden=!isCal();if(isCal())byId('shWarn').hidden=true;
@@ -1567,7 +1568,7 @@ render();window.SHELL.onMe();let st0='posters';try{st0=localStorage.getItem('rh-
 <script>
 /* opening screen + partner access code (remembered on this device) */
 (function(){
-const H={"fc896f040b06d53f0047c21f60882ab0c412f0733a246d4047519262b3dce922":"ZAHA1","8df7d09cf17759ec6140a4249bc2dae26e36c7ecee951b5e60d2e3df05ad668e":"OSH1","918ecb961ee0a3deae0d759abcfa928d749792930fbd7d2b0de88d2a29b0e2e5":"A20","cbdaaea7877b547be08ba829d8e747e10ce85299e669ae28fd3a6524b206cb1a":"ZAHA1","8c13bd7b994b4e41d6bd630397d59199d8df7d7cee7e77ed1167d67b9227a093":"OSH1","e050932eeb3740fa1ccbf6391a6b8b60eb830dda34f820208679c95784e4e375":"A20","c9fe7eeea1103709fffc0537e72104c932ac170437470198548c697f8e36f9c0":"BYRAWAN"};
+const H={"fc896f040b06d53f0047c21f60882ab0c412f0733a246d4047519262b3dce922":"ZAHA1","8df7d09cf17759ec6140a4249bc2dae26e36c7ecee951b5e60d2e3df05ad668e":"OSH1","918ecb961ee0a3deae0d759abcfa928d749792930fbd7d2b0de88d2a29b0e2e5":"A20","cbdaaea7877b547be08ba829d8e747e10ce85299e669ae28fd3a6524b206cb1a":"ZAHA1","8c13bd7b994b4e41d6bd630397d59199d8df7d7cee7e77ed1167d67b9227a093":"OSH1","e050932eeb3740fa1ccbf6391a6b8b60eb830dda34f820208679c95784e4e375":"A20","c9fe7eeea1103709fffc0537e72104c932ac170437470198548c697f8e36f9c0":"BYRAWAN","b6cdf0f193778635e2187cc80511f5357fa8aa2c4f1c4097a65400d8e4c531b2":"ZAHA1","0fdc9a6cfa658d30127f343ecf051407fb7e9ccab16c047233a7a1fdd0a005f7":"HASH22","ce07cbcc83db447e3256e210f9d4776a208a32a192cf97c6022277b0ce4568eb":"HASH22","969ad30e4448a7520f5d44fe4211d2609bc1ddc1dffc4bec43b0786e60999662":"ENTOLOGY","8f6d8d2055e12cac1616f7c5e6950107d0636a5623e5381af559b730b845a66b":"ENTOLOGY"};
 const byId=id=>document.getElementById(id),LS='rh-lib-auth',sp=byId('splash');
 const IDEAS=['كل بوستر تنشره ممكن <b>ينقذ</b> حياة','<b>المعرفة</b> أحلى لما نشاركها','أبطال الإسعاف يبدأون <b>بدورة</b>، وأنت توصلهم لها','شريك <b>نجاح</b> في كل دورة تنتشر','مسعف في كل بيت يبدأ <b>بتسجيل</b> واحد','تصميمك الحلو <b>يوصل</b> أبعد','اليوم <b>يومك</b>، وصّلها للي يحتاجها','<b>أمان</b> الناس يبدأ من معلومة','<b>شركاؤنا</b> جزء من كل قصة نجاح'];
 let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){}
@@ -1609,7 +1610,7 @@ byId('spLogin').addEventListener('submit',async e=>{e.preventDefault();const err
     try{const x=await fetch('https://script.google.com/macros/s/AKfycbxvUBpwEXMsv_tICeW17V7eL4NaSgJjUkC87Sd3NTBoM7yO_fd3oukm_hDV0dsPBdRKzQ/exec',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'partnerLogin',args:[c]})});const j=await x.json();r=j&&j.ok?j.result:null;}catch(_){r=null;}
     if(btn)btn.disabled=false;
     if(!r||!r.ok){err.textContent=r&&r.wait?'محاولات كثيرة، حاول بعد ربع ساعة.':'الرمز غير صحيح. اكتب كود الخصم الموجود في رابطك.';err.hidden=false;return;}
-    if(r.state&&r.state!=='active'){err.textContent='كودك لسه ما تفعّل. وافق على طريقة العمل من صفحة الشركاء وبعدها ادخل.';err.hidden=false;return;}
+    if(r.state&&r.state!=='active'){err.textContent='لم يُفعّل كودك بعد. وافق على طريقة العمل في صفحة الشركاء ثم سجّل الدخول.';err.hidden=false;return;}
     const pc=String(r.code||c).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20)||c;
     ok=true;try{localStorage.setItem(LS,JSON.stringify({via:'partner',c:pc,t:Date.now()}));}catch(_){}
     const up=pc.toUpperCase();fill('meCode',up);if(up!=='BYRAWAN')fill('meLink','https://byrawan.github.io/courses/?m='+pc);
@@ -3425,14 +3426,25 @@ show();
 </script>
 <style>section[aria-labelledby="meH"],#meBox{display:none!important}</style>
 <script>/* partner details from the login: code, registration link, phone (if known) */
-(function(){const BYH={"fc896f040b06d53f0047c21f60882ab0c412f0733a246d4047519262b3dce922":"ZAHA1","8df7d09cf17759ec6140a4249bc2dae26e36c7ecee951b5e60d2e3df05ad668e":"OSH1","918ecb961ee0a3deae0d759abcfa928d749792930fbd7d2b0de88d2a29b0e2e5":"A20","cbdaaea7877b547be08ba829d8e747e10ce85299e669ae28fd3a6524b206cb1a":"ZAHA1","8c13bd7b994b4e41d6bd630397d59199d8df7d7cee7e77ed1167d67b9227a093":"OSH1","e050932eeb3740fa1ccbf6391a6b8b60eb830dda34f820208679c95784e4e375":"A20","c9fe7eeea1103709fffc0537e72104c932ac170437470198548c697f8e36f9c0":"BYRAWAN"},PH={};const $=id=>document.getElementById(id);
-function code(){try{const v=JSON.parse(localStorage.getItem('rh-lib-auth')||'null');if(!v)return '';if(v.h&&BYH[v.h])return BYH[v.h];if(v.via==='partner'&&v.c)return String(v.c).toUpperCase();}catch(e){}return '';}
+(function(){const BYH={"fc896f040b06d53f0047c21f60882ab0c412f0733a246d4047519262b3dce922":"ZAHA1","8df7d09cf17759ec6140a4249bc2dae26e36c7ecee951b5e60d2e3df05ad668e":"OSH1","918ecb961ee0a3deae0d759abcfa928d749792930fbd7d2b0de88d2a29b0e2e5":"A20","cbdaaea7877b547be08ba829d8e747e10ce85299e669ae28fd3a6524b206cb1a":"ZAHA1","8c13bd7b994b4e41d6bd630397d59199d8df7d7cee7e77ed1167d67b9227a093":"OSH1","e050932eeb3740fa1ccbf6391a6b8b60eb830dda34f820208679c95784e4e375":"A20","c9fe7eeea1103709fffc0537e72104c932ac170437470198548c697f8e36f9c0":"BYRAWAN","b6cdf0f193778635e2187cc80511f5357fa8aa2c4f1c4097a65400d8e4c531b2":"ZAHA1","0fdc9a6cfa658d30127f343ecf051407fb7e9ccab16c047233a7a1fdd0a005f7":"HASH22","ce07cbcc83db447e3256e210f9d4776a208a32a192cf97c6022277b0ce4568eb":"HASH22","969ad30e4448a7520f5d44fe4211d2609bc1ddc1dffc4bec43b0786e60999662":"ENTOLOGY","8f6d8d2055e12cac1616f7c5e6950107d0636a5623e5381af559b730b845a66b":"ENTOLOGY"},PHX={"b6cdf0f193778635e2187cc80511f5357fa8aa2c4f1c4097a65400d8e4c531b2":"fuLrE6b0+7cGow==","0fdc9a6cfa658d30127f343ecf051407fb7e9ccab16c047233a7a1fdd0a005f7":"u3Nm6wCUaaNcYA==","ce07cbcc83db447e3256e210f9d4776a208a32a192cf97c6022277b0ce4568eb":"mBaZO41MTsDD9Q==","969ad30e4448a7520f5d44fe4211d2609bc1ddc1dffc4bec43b0786e60999662":"qWpEhMogXpTWCA==","8f6d8d2055e12cac1616f7c5e6950107d0636a5623e5381af559b730b845a66b":"3BVaGEO1+7EV9g=="},PK='rh-me-ph';const $=id=>document.getElementById(id);
+function auth(){try{return JSON.parse(localStorage.getItem('rh-lib-auth')||'null');}catch(e){return null;}}
+function code(){const v=auth();if(!v)return '';if(v.h&&BYH[v.h])return BYH[v.h];if(v.via==='partner'&&v.c)return String(v.c).toUpperCase();return '';}
 function set(id,val){const el=$(id);if(!el||el.value===val)return;el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));}
-function apply(){const c=code();if(!c)return;set('meCode',c);set('meLink',c==='BYRAWAN'?'':'https://byrawan.github.io/courses/?m='+c.toLowerCase());if(PH[c])set('meFone',PH[c]);if(window.__uniRender)window.__uniRender();}
-apply();setTimeout(apply,700);document.addEventListener('submit',()=>setTimeout(apply,400),true);window.addEventListener('storage',apply);})();
+function phone(){const v=auth();try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s&&v&&s.h===v.h)return s.p;}catch(e){}return '';}
+const fmt=d=>d.length===10?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):d;
+function apply(){const c=code();if(!c)return;set('meCode',c);set('meLink',c==='BYRAWAN'?'':'https://byrawan.github.io/courses/?m='+c.toLowerCase());
+  const p=phone();if(p){set('meFone',p);document.querySelectorAll('#p-courses input[data-o="contact"][data-k="phone"]').forEach(i=>{const f=fmt(p);if(i.value!==f){i.value=f;i.dispatchEvent(new Event('input',{bubbles:true}));}});}
+  if(window.__uniRender)window.__uniRender();}
+async function hx(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))];}
+// the access code typed at sign-in unlocks this partner's phone (kept on this device only)
+async function unlock(a){a=String(a||'').trim().toLowerCase();if(!a||!(window.crypto&&crypto.subtle))return;const h=(await hx('rh-lib:'+a)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(!BYH[h])return;const e=PHX[h];if(!e){try{localStorage.removeItem(PK);}catch(err){}return;}const k=await hx('rh-ph:'+a),b=atob(e);let p='';for(let i=0;i<b.length;i++)p+=String.fromCharCode(b.charCodeAt(i)^k[i%k.length]);
+  try{localStorage.setItem(PK,JSON.stringify({h,p}));}catch(err){}}
+document.addEventListener('submit',e=>{const i=e.target&&e.target.querySelector&&e.target.querySelector('input:not([type=hidden])');const a=i?i.value:'';unlock(a).then(()=>setTimeout(apply,400));setTimeout(apply,400);},true);
+apply();setTimeout(apply,700);window.addEventListener('storage',apply);})();
 </script>
 <script>/* live dates from the registration sheet */
-(function(){const EXEC='https://script.google.com/macros/s/AKfycbxvUBpwEXMsv_tICeW17V7eL4NaSgJjUkC87Sd3NTBoM7yO_fd3oukm_hDV0dsPBdRKzQ/exec',KEY='rh-live-sched',BUILT=1796398930130;
+(function(){const EXEC='https://script.google.com/macros/s/AKfycbxvUBpwEXMsv_tICeW17V7eL4NaSgJjUkC87Sd3NTBoM7yO_fd3oukm_hDV0dsPBdRKzQ/exec',KEY='rh-live-sched',BUILT=1796898024500;
 const BASE=(window.RH_SCHED_DATA||[]).slice();
 const ACC={sha:'جمعية القلب السعودية',aha:'جمعية القلب الأمريكية AHA',att:'شهادة حضور',naemt:'NAEMT',scfhs:'الهيئة السعودية للتخصصات الصحية'};
 const ck=c=>String(c||'').replace('/',' ').trim().split(' ')[0].toUpperCase();
