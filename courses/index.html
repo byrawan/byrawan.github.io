@@ -1313,8 +1313,10 @@ function certSync(){
     calLabel(x[0]);
   });
 }
+var EXTRA_SESSIONS=[{city:"جدة",code:"HSFA",s:{key:"جدة|HSFA|2026-12-19|13:00",label:"السبت 19/12 · 13:00",left:-1,t:1797674400000}}];
+function addExtraSessions(cat){try{if(!cat||!cat.items)return cat;EXTRA_SESSIONS.forEach(function(e){var c=cat.items.filter(function(x){return x.city===e.city&&String(x.code).toUpperCase()===e.code})[0];if(!c)return;c.sessions=c.sessions||[];if(!c.sessions.some(function(x){return x.key===e.s.key||String(x.key).indexOf(e.s.key.split("|")[2])>-1})){c.sessions.push(JSON.parse(JSON.stringify(e.s)));c.sessions.sort(function(a,b){return (a.t||0)-(b.t||0)});c.soon=false}})}catch(err){}return cat}
 function initCatalog(cat){
-  cat=filterCatalogDates(cat);
+  cat=filterCatalogDates(addExtraSessions(cat));
   CATALOG=cat||{cities:[],items:[]}; CATALOG.items=CATALOG.items.filter(function(c){return !/^(EVOS|EMS|ADHR)$/i.test(c.code)});
    
   CATALOG.items.forEach(function(x){x.hadaf=HADAF_CODES.indexOf(String(x.code).toUpperCase())>-1});
