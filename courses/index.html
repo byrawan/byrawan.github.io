@@ -333,6 +333,7 @@ textarea{min-height:64px;resize:vertical}
 .sb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--field)}
 .sb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sb-h b{font-family:var(--display)}
+.rv-rm{color:#b3261e!important}
 .sb-edit{font:inherit;font-size:12.5px;color:var(--pulse);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px}
 .sr{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0;border-top:1px dashed var(--line)}
 .sr:first-of-type{border-top:0} .sr span{color:var(--muted)} .sr b{font-weight:600;text-align:left;min-width:0;overflow-wrap:anywhere}
@@ -1509,7 +1510,7 @@ function buildSummary(){
   var m=function(a,b){return b?'<div><span>'+a+'</span><b>'+b+'</b></div>':''};
   var courses=cs.map(function(c){
     var L=lineFor(c); if(wantsPrint(c.code)&&L.sha){L.print=PRINT_FEE;L.price+=PRINT_FEE} tot+=L.base+L.hyb; off+=L.off; pOff+=L.pOff; sha+=L.sha;
-    return '<div class="rv-c c-'+(L.acc||c.acc||"att")+'"><div class="rv-h"><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span> '+esc(c.ar)+'</b><small>'+esc(c.en)+'</small></span><button type="button" class="sb-edit" data-go="2">تعديل · Edit</button></div>'+
+    return '<div class="rv-c c-'+(L.acc||c.acc||"att")+'"><div class="rv-h"><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span> '+esc(c.ar)+'</b><small>'+esc(c.en)+'</small></span><button type="button" class="sb-edit" data-go="2">تعديل · Edit</button><button type="button" class="sb-edit rv-rm" data-rm="'+esc(c.code)+'">إزالة · Remove</button></div>'+
       '<div class="rv-m">'+m("المدينة · City:",esc($("city").value))+m("اعتماد الشهادة · Accreditation:",esc(L.provName||""))+m("طريقة الحضور · Attendance:",L.att?esc(L.att)+(L.hyb?" (Hybrid)":""):"")+m("الموعد · Date:",L.sess?esc(L.sess.label):"")+'</div>'+
       priceChips({base:L.base,orig:L.orig,hyb:L.hyb,off:L.off,pOff:L.pOff,promo:L.promo,price:L.price,sha:L.sha,print:L.print||0},true)+(L.sess?'<a class="calendar-review" href="'+calLink(L)+'" target="_blank" rel="noopener">'+svg('CAL',16)+'إضافة للتقويم · '+esc(c.code)+'</a>':'')+'</div>';
   }).join("");
@@ -1530,6 +1531,16 @@ function buildSummary(){
     (cs.length>1?'<p style="margin:4px 0 0;font-size:12px;color:var(--muted)">يُسدَّد رسم كل دورة بشكل مستقل في الصفحة التالية. · Each course is paid separately.</p>':'')+'</div>':'');
   $("sumTot").innerHTML="";
   document.querySelectorAll(".sb-edit[data-go]").forEach(function(b){b.onclick=function(){show(+b.getAttribute("data-go"))}});
+  document.querySelectorAll(".sb-edit[data-rm]").forEach(function(b){b.onclick=function(){
+    if(ORDER&&doneCount()>0)return;
+    var code=b.getAttribute("data-rm");
+    if(!confirm("إزالة الدورة "+code+" من طلبك؟\nRemove "+code+" from your order?"))return;
+    var el=document.querySelector('[name="course"][value="'+code+'"]');
+    if(el){el.checked=false;el.dispatchEvent(new Event("change",{bubbles:true}))}
+    delete PRINT.choices[code];
+    try{draftSave()}catch(e){}
+    if(!picked().length&&!wantsOther()){show(2)}else{buildSummary()}
+  }});
 }
 
 
