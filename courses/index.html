@@ -1904,14 +1904,19 @@ var POL_ORD=["أولًا","ثانيًا","ثالثًا","رابعًا","خامس
 function polX(P,en){
   P=P||[];
   if(P.some(function(s){return /مكة|Makkah|الأمريكية|American Heart/.test(String(s[0]))})) return P;
-  var n=P.length;
-  var sx=en?[(n+1)+". Makkah courses and American Heart Association courses",[
-      "Makkah courses run only if the minimum number of trainees is reached. The trainee agrees to this condition before payment and will be contacted to confirm the date. If the minimum is not reached, the trainee may choose a full refund of the transferred amount or transfer to another date.",
-      "American Heart Association course dates are arranged in advance via the official WhatsApp, and registration is completed only after a date has been agreed."]]
-    :[(POL_ORD[n]||String(n+1))+": دورات مكة ودورات جمعية القلب الأمريكية",[
-      "انعقاد دورات مكة مشروط باكتمال الحد الأدنى من المتدربين، ويُقِرّ المتدرب بهذا الشرط قبل الدفع، ويُتواصل معه لتأكيد الموعد. وفي حال عدم اكتمال العدد، يُخيَّر بين استرداد المبلغ المحوَّل كاملًا أو نقل التسجيل إلى موعد آخر.",
-      "تُحدَّد مواعيد دورات جمعية القلب الأمريكية بالتنسيق المسبق عبر الواتساب الرسمي، ولا يكتمل التسجيل فيها إلا بعد الاتفاق على الموعد."]];
-  return P.concat([sx]);
+  var n=P.length, t=function(k,ar,enT){return en?(n+k+1)+". "+enT:(POL_ORD[n+k]||String(n+k+1))+": "+ar};
+  return P.concat([
+    [t(0,"شرط اكتمال العدد في دورات مكة","Minimum number of trainees for Makkah courses"),[en
+      ?"Makkah courses run only if the minimum number of trainees is reached. The trainee agrees to this condition before payment and will be contacted to confirm the date."
+      :"انعقاد دورات مكة مشروط باكتمال الحد الأدنى من المتدربين، ويُقِرّ المتدرب بهذا الشرط قبل الدفع، ويُتواصل معه لتأكيد الموعد.",en
+      ?"If the minimum is not reached, the trainee may choose a full refund of the transferred amount or transfer to another date."
+      :"في حال عدم اكتمال العدد، يُخيَّر المتدرب بين استرداد المبلغ المحوَّل كاملًا أو نقل التسجيل إلى موعد آخر."]],
+    [t(1,"مواعيد دورات جمعية القلب الأمريكية","American Heart Association course dates"),[en
+      ?"American Heart Association course dates are arranged in advance with the trainee via the official WhatsApp."
+      :"تُحدَّد مواعيد دورات جمعية القلب الأمريكية بالتنسيق المسبق مع المتدرب عبر الواتساب الرسمي.",en
+      ?"Registration is completed only after a date has been agreed."
+      :"لا يكتمل التسجيل في هذه الدورات إلا بعد الاتفاق على الموعد."]]
+  ]);
 }
 var polFrom=null;
 $("polLink").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();polFrom=this;renderPolicy();$("pol").hidden=false;$("polClose").focus()});
