@@ -301,6 +301,15 @@ textarea{min-height:64px;resize:vertical}
 .verify .fields{margin-top:14px}
 .nat-auto{margin:-8px 0 0;font-size:13px;color:var(--ok);font-weight:600}
 .agree-bar{direction:rtl;max-width:640px;margin:0 auto 10px}
+.mk-cond{background:#fff7e8;border:1px solid #f0d7a8;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.6;color:#6b4e16}
+.mk-cond b{display:block;font-size:13px;color:#5a3f0c}
+.mk-cond .en2{display:block;margin:2px 0 0;opacity:.85}
+.mk-tag{display:inline-block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:#8a5a0f;background:#fff1d6;border-radius:20px;padding:1px 9px}
+.aha-wa{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+.aha-wa b{display:block;font-size:13px}
+.aha-wa .en2{display:block;opacity:.85}
+.aha-wa a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#25a35a;color:#fff;font-weight:700;border-radius:12px;padding:10px 14px;font-size:14px}
+
 .agree-bar .opt>span{display:block;position:relative;font-size:12.5px;line-height:1.6;background:var(--rose);border-color:#e3c6bc;padding:9px 42px 9px 12px}
 .agree-bar .opt>span::before{position:absolute;right:12px;top:10px;width:20px;height:20px;background:var(--surface)}
 .agree-bar .opt>span b{font-weight:700}
@@ -880,6 +889,9 @@ h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
         <p class="mk-note" id="mkNote" hidden></p>
       </div>
       <div class="sum" id="sumTot"></div>
+      <div class="agree-bar f" id="mkAgreeBar" hidden>
+        <label class="opt"><input type="checkbox" id="mkAgree" name="mkAgree" value="أوافق"><span><b style="display:block">قبل إتمام الدفع · دورات مكة</b>أُقِرّ بأنني اطّلعت على أن انعقاد الدورة في مكة مشروط باكتمال الحد الأدنى من المتدربين، وأنه سيتم التواصل معي لتأكيد الموعد. وفي حال عدم اكتمال العدد، أُخيَّر بين استرداد المبلغ كاملًا أو نقل تسجيلي إلى موعد آخر. <b style="display:inline">أوافق على الشرط</b>.<span class="en2" style="display:block;margin:2px 0 0">I understand that the Makkah course runs only if the minimum number of trainees is reached and that I will be contacted to confirm the date. If it is not reached, I may choose a full refund or move to another date. I agree.</span></span></label>
+      </div>
       <div class="agree-bar f" id="agreeBar" hidden>
         <label class="opt"><input type="checkbox" id="agree" name="agree" value="أوافق"><span>أُقر بصحة البيانات المدخلة، وأوافق على استخدام بياناتي الشخصية لأغراض التسجيل والتواصل، وعلى <a href="#" class="pol-link" id="polLink">سياسة الإلغاء والاسترجاع</a>.<span class="en2" style="display:block;margin:2px 0 0">I confirm my information is correct, consent to the use of my personal data for registration and communication purposes, and agree to the Cancellation &amp; Refund Policy.</span></span></label>
       </div>
@@ -1097,6 +1109,10 @@ function byCode(code){return COURSES.filter(function(x){return x.code===code})[0
 function isDual(c){return c.acc==="sha"&&CONFIG.AHA_PRICES[c.code]!=null&&CONFIG.AHA_CITIES.indexOf(c.city)>-1}
 function canHybrid(c){return c.acc==="sha"&&CONFIG.HYBRID_CODES.indexOf(c.code)>-1}
 function provOf(c){return isDual(c)?val("prov_"+c.code):c.acc}
+function isMakkah(c){return c&&c.city==="مكة"}
+function hasMakkah(){return selCourses().some(isMakkah)}
+var WA_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1Z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2.1-1-1 .9a5 5 0 0 1-2.7-2.7l.9-1-1-2.1Z"/></svg>';
+function ahaWaLink(c){return "https://wa.me/966568587031?text="+encodeURIComponent("السلام عليكم، أرغب بالتسجيل في دورة "+c.code+" ("+c.ar+") من جمعية القلب الأمريكية، وأود معرفة المواعيد المتاحة.")}
 function tierOff(p){for(var i=0;i<CONFIG.MULTI_TIERS.length;i++){if(p<=CONFIG.MULTI_TIERS[i][0])return CONFIG.MULTI_TIERS[i][1]}return 0}
 function multiOn(){return selCourses().length>=CONFIG.MULTI_MIN}
  
@@ -1144,7 +1160,7 @@ function courseCard(c){
   var open=c.sessions.filter(function(x){return x.left!==0});
   var soon=!!c.soon&&!c.sessions.length, full=(c.sessions.length&&!open.length)||soon;
   var l=document.createElement("label"); l.className="opt course c-"+c.acc+(full?" full":"");
-  l.innerHTML='<input type="checkbox" name="course" value="'+c.code+'"'+(full?' disabled':'')+'><span><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span>'+c.ar+'</b><i>'+c.en+'</i>'+(c.hadaf?'<em class="hdf" id="hdf_'+c.code+'">رسومها مؤهلة للاسترداد من هدف · HADAF eligible</em>':'')+(soon?'<em class="fullb soonb">مواعيد جديدة قريبًا · New dates soon</em>':full?'<em class="fullb">مكتملة · Full</em>':'')+'</span><span class="price" id="pr_'+c.code+'"></span></span>';
+  l.innerHTML='<input type="checkbox" name="course" value="'+c.code+'"'+(full?' disabled':'')+'><span><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span>'+c.ar+'</b><i>'+c.en+'</i>'+(c.hadaf?'<em class="hdf" id="hdf_'+c.code+'">رسومها مؤهلة للاسترداد من هدف · HADAF eligible</em>':'')+(isMakkah(c)?'<em class="mk-tag">تُعقد عند اكتمال العدد · Runs when minimum is met</em>':'')+(soon?'<em class="fullb soonb">مواعيد جديدة قريبًا · New dates soon</em>':full?'<em class="fullb">مكتملة · Full</em>':'')+'</span><span class="price" id="pr_'+c.code+'"></span></span>';
   w.appendChild(l);
   if(full) return w;
   var inner="", dual=isDual(c);
@@ -1157,11 +1173,13 @@ function courseCard(c){
     inner+='<p class="cx-t">اعتماد الشهادة · Certificate Accreditation</p><div class="acc-i">'+logo(c.acc,c.acc==="att"?"GENERIC":"SHIELD")+
       '<span class="tx"><b>'+ai.ar+'</b><small dir="ltr" style="text-align:right">'+ai.en+'</small></span><span class="ct">'+ai.cert+'<small>'+ai.certEn+'</small></span></div>'+attHTML;
   }
+  if(isMakkah(c)) inner='<div class="mk-cond"><b>تنبيه · دورات مكة</b>انعقاد الدورة مشروط باكتمال الحد الأدنى من المتدربين، وسنتواصل معك لتأكيد الموعد قبل الدورة.<span class="en2">This Makkah course runs only if the minimum number of trainees is reached; we will contact you to confirm the date.</span></div>'+inner;
+  if(dual) inner+='<div class="aha-wa" id="ahaw_'+c.code+'" hidden><span><b>مواعيد دورات الجمعية الأمريكية تُحدَّد بالتنسيق</b>تواصل معنا قبل إكمال التسجيل لنحدد لك الموعد المناسب.<span class="en2">American Heart Association dates are arranged with us. Please contact us before completing your registration.</span></span><a href="'+ahaWaLink(c)+'" target="_blank" rel="noopener">'+WA_SVG+'<span>تواصل معنا عبر واتساب · WhatsApp</span></a></div>';
   if(c.sessions.length){
-    inner+='<p class="cx-t">اختر الموعد · Choose a date</p><div class="choices">'+c.sessions.map(function(x){
+    inner+='<div id="sw_'+c.code+'" style="display:grid;gap:8px"><p class="cx-t">اختر الموعد · Choose a date</p><div class="choices">'+c.sessions.map(function(x){
       var dis=x.left===0, tag=dis?'<em class="st full">مكتمل · Full</em>':(x.left>0&&x.left<=5?'<em class="st few">متبقٍ '+x.left+(x.left<=2?' مقعد':' مقاعد')+' · '+x.left+' left</em>':'');
       return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+x.label+tag+'</span></label>';
-    }).join("")+'</div>';
+    }).join("")+'</div></div>';
   }
   if(inner){
     var cx=document.createElement("div"); cx.className="cx"; cx.id="cx_"+c.code; cx.hidden=true; cx.innerHTML=inner;
@@ -1197,6 +1215,8 @@ function refreshPrices(){
       });
     }
     var aw=$("attw_"+c.code); if(aw) aw.hidden=L.prov==="aha";
+    var swr=$("sw_"+c.code); if(swr) swr.hidden=L.prov==="aha";
+    var ahw=$("ahaw_"+c.code); if(ahw) ahw.hidden=L.prov!=="aha";
     var hn=$("hybN_"+c.code); if(hn) hn.hidden=val("att_"+c.code)!=="hyb";
     var hd=$("hdf_"+c.code); if(hd) hd.hidden=L.prov==="aha";
     if(on&&L.base+L.hyb>L.price) el.innerHTML='<s>'+(L.base+L.hyb)+'</s>'+money(L.price);
@@ -1349,6 +1369,7 @@ document.addEventListener("change",function(e){
   if(t.name==="heard"){ if(t.value==="__other") $("heardOther").hidden=!t.checked; heardSum(); }
   var f=t.closest(".f"); if(f) clear(f);
   if(t.id==="agree") clear($("agreeBar"));
+  if(t.id==="mkAgree") clear($("mkAgreeBar"));
   renderRail();
 });
 
@@ -1391,7 +1412,9 @@ function check(i){
     else if(n==="course"){
       var noProv=selCourses().filter(function(c){return isDual(c)&&!val("prov_"+c.code)}).map(function(c){return c.code});
       var miss=picked().filter(function(c){return c!=="OTHER"&&hasSessions(c)&&!sessOf(c)});
-      if(noProv.length) msg="يُرجى اختيار اعتماد الشهادة لدورة "+noProv.join(" و ")+" · Please choose the certificate accreditation for "+noProv.join(", ");
+      var ahaSel=selCourses().filter(function(c){return isDual(c)&&val("prov_"+c.code)==="aha"}).map(function(c){return c.code});
+      if(ahaSel.length) msg="دورات الجمعية الأمريكية ("+ahaSel.join(" و ")+") تُكمَّل بعد التواصل معنا عبر واتساب لتحديد الموعد · Please contact us on WhatsApp to arrange the date for the American Heart Association course";
+      else if(noProv.length) msg="يُرجى اختيار اعتماد الشهادة لدورة "+noProv.join(" و ")+" · Please choose the certificate accreditation for "+noProv.join(", ");
       else if(miss.length) msg="يُرجى اختيار موعد دورة "+miss.join(" و ")+" · Please choose a date for "+miss.join(", ");
     }
     if(msg){ok=false;fail(f,msg);if(!first)first=f}else clear(f);
@@ -1409,7 +1432,7 @@ function show(i){
   $("next").hidden=i===4;
   $("next").innerHTML=i===2?'متابعة التسجيل'+en2("Continue"):i===5?'المتابعة إلى السداد'+en2("Proceed to payment"):'التالي'+en2("Next");
   $("actions").hidden=i===4&&locked;
-  $("agreeBar").hidden=i!==5;
+  $("agreeBar").hidden=i!==5;$("mkAgreeBar").hidden=i!==5||!hasMakkah();
   $("actions").classList.toggle("slim",i===4);
   if(i===5){buildSummary();promoUI();hdfUI();if(!PROMO&&!doneCount()&&$("promoIn").value.trim()) promoApply();}
   if(i===4) enterPay();
@@ -1422,6 +1445,7 @@ $("next").onclick=function(){
   if(step===5){
     if(!PERSON_CONFIRMED&&!freeBrowse){fail($("reviewPerson"),"يُرجى تأكيد بياناتك الشخصية قبل المتابعة");$("reviewPerson").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(selCourses().some(function(c){return lineFor(c).sha>0&&printChoice(c.code)===null})&&!(ORDER&&doneCount())){fail($("rvPrint"),"يُرجى اختيار «أرغب» أو «لا أرغب» لطباعة البطاقة · Please choose whether you want the printed card");$("rvPrint").scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(hasMakkah()&&!$("mkAgree").checked&&!freeBrowse&&!(ORDER&&doneCount())){fail($("mkAgreeBar"),"يُرجى الموافقة على شرط اكتمال العدد لدورات مكة · Please agree to the Makkah minimum-number condition");$("mkAgreeBar").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(!$("agree").checked&&!freeBrowse){fail($("agreeBar"),"يُرجى الإقرار بصحة البيانات والموافقة على سياسة الإلغاء والاسترجاع · Please confirm and agree to the policy");$("agreeBar").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(!ORDER||!doneCount()) ORDER=buildOrder();
     show(4); return;
