@@ -1898,7 +1898,20 @@ function renderPolicy(){
     var tag=s[2]?"ol":"ul";
     return '<h3>'+esc(s[0])+'</h3>'+(s[1].length>1||s[2]?'<'+tag+'>'+s[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</'+tag+'>':'<p>'+esc(s[1][0])+'</p>');
   }).join("")};
-  $("polTx").innerHTML=sec(POLICY)+'<div class="pol-en" lang="en">'+sec(POLICY_EN)+'</div>';
+  $("polTx").innerHTML=sec(polX(POLICY,0))+'<div class="pol-en" lang="en">'+sec(polX(POLICY_EN,1))+'</div>';
+}
+var POL_ORD=["أولًا","ثانيًا","ثالثًا","رابعًا","خامسًا","سادسًا","سابعًا","ثامنًا","تاسعًا","عاشرًا","حادي عشر","ثاني عشر"];
+function polX(P,en){
+  P=P||[];
+  if(P.some(function(s){return /مكة|Makkah|الأمريكية|American Heart/.test(String(s[0]))})) return P;
+  var n=P.length;
+  var sx=en?[(n+1)+". Makkah courses and American Heart Association courses",[
+      "Makkah courses run only if the minimum number of trainees is reached. The trainee agrees to this condition before payment and will be contacted to confirm the date. If the minimum is not reached, the trainee may choose a full refund of the transferred amount or transfer to another date.",
+      "American Heart Association course dates are arranged in advance via the official WhatsApp, and registration is completed only after a date has been agreed."]]
+    :[(POL_ORD[n]||String(n+1))+": دورات مكة ودورات جمعية القلب الأمريكية",[
+      "انعقاد دورات مكة مشروط باكتمال الحد الأدنى من المتدربين، ويُقِرّ المتدرب بهذا الشرط قبل الدفع، ويُتواصل معه لتأكيد الموعد. وفي حال عدم اكتمال العدد، يُخيَّر بين استرداد المبلغ المحوَّل كاملًا أو نقل التسجيل إلى موعد آخر.",
+      "تُحدَّد مواعيد دورات جمعية القلب الأمريكية بالتنسيق المسبق عبر الواتساب الرسمي، ولا يكتمل التسجيل فيها إلا بعد الاتفاق على الموعد."]];
+  return P.concat([sx]);
 }
 var polFrom=null;
 $("polLink").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();polFrom=this;renderPolicy();$("pol").hidden=false;$("polClose").focus()});
