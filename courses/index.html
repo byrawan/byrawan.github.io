@@ -323,6 +323,10 @@ textarea{min-height:64px;resize:vertical}
 .st{font-style:normal;font-size:11px;font-weight:600;border-radius:20px;padding:1px 8px;margin-inline-start:auto}
 .st.few{background:#fdf1d8;color:#8a5a12} .st.full{background:#eee9e1;color:var(--muted)}
 .course.full>span{opacity:.6;cursor:not-allowed}
+.seat-n{display:grid;gap:8px;margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.seat-n b{display:block;font-size:13.5px}
+.seat-n a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#1b7f45;color:#fff;font-weight:700;border-radius:12px;padding:10px 14px;font-size:14px}
+.seat-n.few{background:#fdf1d8;border-color:#f0d9a8;color:#6f460b}
 .fullb.soonb{background:#e9f6ee;color:#1f6b45}
 .fullb{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);background:#eee9e1;border-radius:20px;padding:1px 8px;margin-top:4px;width:max-content}
 .nocert{margin-top:8px}
@@ -1161,8 +1165,9 @@ function courseCard(c){
   var open=c.sessions.filter(function(x){return x.left!==0});
   var soon=!!c.soon&&!c.sessions.length, full=(c.sessions.length&&!open.length)||soon;
   var l=document.createElement("label"); l.className="opt course c-"+c.acc+(full?" full":"");
-  l.innerHTML='<input type="checkbox" name="course" value="'+c.code+'"'+(full?' disabled':'')+'><span><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span>'+c.ar+'</b><i>'+c.en+'</i>'+(c.hadaf?'<em class="hdf" id="hdf_'+c.code+'">رسومها مؤهلة للاسترداد من هدف · HADAF eligible</em>':'')+(isMakkah(c)?'<em class="mk-tag">تُعقد عند اكتمال العدد · Runs when minimum is met</em>':'')+(soon?'<em class="fullb soonb">مواعيد جديدة قريبًا · New dates soon</em>':full?'<em class="fullb">مكتملة · Full</em>':'')+'</span><span class="price" id="pr_'+c.code+'"></span></span>';
+  l.innerHTML='<input type="checkbox" name="course" value="'+c.code+'"'+(full?' disabled':'')+'><span><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span>'+c.ar+'</b><i>'+c.en+'</i>'+(c.hadaf?'<em class="hdf" id="hdf_'+c.code+'">رسومها مؤهلة للاسترداد من هدف · HADAF eligible</em>':'')+(isMakkah(c)?'<em class="mk-tag">تُعقد عند اكتمال العدد · Runs when minimum is met</em>':'')+(c.seatNote==="full"?'<em class="fullb">اكتملت المقاعد · Fully booked</em>':soon?'<em class="fullb soonb">مواعيد جديدة قريبًا · New dates soon</em>':full?'<em class="fullb">مكتملة · Full</em>':'')+'</span><span class="price" id="pr_'+c.code+'"></span></span>';
   w.appendChild(l);
+  var sb=seatBox(c); if(sb) w.appendChild(sb);
   if(full) return w;
   var inner="", dual=isDual(c);
   var attHTML=canHybrid(c)?attBlock(c,false):"";
@@ -1178,7 +1183,7 @@ function courseCard(c){
   if(dual) inner+='<div class="aha-wa" id="ahaw_'+c.code+'" hidden><span><b>مواعيد دورات الجمعية الأمريكية تُحدَّد بالتنسيق</b>تواصل معنا قبل إكمال التسجيل لنحدد لك الموعد المناسب.<span class="en2">American Heart Association dates are arranged with us. Please contact us before completing your registration.</span></span><a href="'+ahaWaLink(c)+'" target="_blank" rel="noopener">'+WA_SVG+'<span>تواصل معنا عبر واتساب · WhatsApp</span></a></div>';
   if(c.sessions.length){
     inner+='<div id="sw_'+c.code+'" style="display:grid;gap:8px"><p class="cx-t">اختر الموعد · Choose a date</p><div class="choices">'+c.sessions.map(function(x){
-      var dis=x.left===0, tag=dis?'<em class="st full">مكتمل · Full</em>':(x.left>0&&x.left<=5?'<em class="st few">متبقٍ '+x.left+(x.left<=2?' مقعد':' مقاعد')+' · '+x.left+' left</em>':'');
+      var dis=x.left===0, tag=dis?'<em class="st full">مكتمل · Full</em>':(x.left>0&&x.left<=5?'<em class="st few">'+(x.left===1?'متبقٍ مقعد واحد · One left':x.left===2?'متبقٍ مقعدان · Two left':'متبقٍ '+x.left+' مقاعد · '+x.left+' left')+'</em>':'');
       return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+x.label+tag+'</span></label>';
     }).join("")+'</div></div>';
   }
@@ -1316,8 +1321,35 @@ function certSync(){
 }
 var EXTRA_SESSIONS=[{city:"جدة",code:"HSFA",s:{key:"جدة|HSFA|2026-12-19|13:00",label:"السبت 19/12 · 13:00",left:-1,t:1797674400000}}];
 function addExtraSessions(cat){try{if(!cat||!cat.items)return cat;EXTRA_SESSIONS.forEach(function(e){var c=cat.items.filter(function(x){return x.city===e.city&&String(x.code).toUpperCase()===e.code})[0];if(!c)return;c.sessions=c.sessions||[];if(!c.sessions.some(function(x){return x.key===e.s.key||String(x.key).indexOf(e.s.key.split("|")[2])>-1})){c.sessions.push(JSON.parse(JSON.stringify(e.s)));c.sessions.sort(function(a,b){return (a.t||0)-(b.t||0)});c.soon=false}})}catch(err){}return cat}
+/* حالة المقاعد لشهر محدد: closed = اكتملت المقاعد وتوقف التسجيل، left = أقصى عدد مقاعد يُعرض. ينتهي مفعولها تلقائيًا بنهاية الشهر */
+var SEATS={month:"2026-12",ar:"ديسمبر",en:"December",until:Date.parse("2027-01-01T00:00:00+03:00"),closed:["ATLS","AIRWAY","POCUS"],left:{BOSS:2}};
+function applySeats(cat){
+  if(!cat||!cat.items||Date.now()>=SEATS.until) return cat;
+  cat.items.forEach(function(c){
+    var k=String(c.code).toUpperCase(), shut=SEATS.closed.indexOf(k)>-1, cap=SEATS.left[k];
+    if(!shut&&cap==null) return;
+    var mon=(c.sessions||[]).filter(function(x){return String(x.key).split("|")[2].slice(0,7)===SEATS.month});
+    mon.forEach(function(x){x.left=shut?0:(typeof x.left==="number"&&x.left>=0?Math.min(x.left,cap):cap)});
+    var open=(c.sessions||[]).some(function(x){return x.left!==0});
+    if(!open&&(shut||mon.length)) c.seatNote="full";
+    else if(!shut){var n=mon.reduce(function(a,x){return Math.max(a,x.left)},0); if(n>0) c.seatNote=n}
+  });
+  return cat;
+}
+function seatBox(c){
+  if(!c.seatNote) return null;
+  var d=document.createElement("div");
+  if(c.seatNote==="full"){
+    d.className="seat-n";
+    d.innerHTML='<span><b>اكتملت مقاعد دورة '+c.code+' لشهر '+SEATS.ar+' · '+c.code+' is fully booked for '+SEATS.en+'</b>شكرًا لاهتمامك. تواصل معنا عبر واتساب لإفادتك بالموعد القادم. · Thank you for your interest. Message us on WhatsApp and we will let you know the next date.</span><a href="https://wa.me/966568587031?text='+encodeURIComponent("السلام عليكم، أرغب بمعرفة الموعد القادم لدورة "+c.code+" ("+c.ar+").")+'" target="_blank" rel="noopener">'+WA_SVG+'<span>تواصل معنا عبر واتساب · WhatsApp</span></a>';
+  } else {
+    d.className="seat-n few";
+    d.innerHTML='<span><b>'+(c.seatNote===1?'متبقٍ مقعد واحد فقط · Only one seat left':'متبقٍ مقعدان فقط · Only two seats left')+'</b>يُغلق التسجيل فور اكتمال المقاعد. · Registration closes once all seats are taken.</span>';
+  }
+  return d;
+}
 function initCatalog(cat){
-  cat=filterCatalogDates(addExtraSessions(cat));
+  cat=applySeats(filterCatalogDates(addExtraSessions(cat)));
   CATALOG=cat||{cities:[],items:[]}; CATALOG.items=CATALOG.items.filter(function(c){return !/^(EVOS|EMS|ADHR)$/i.test(c.code)});
    
   CATALOG.items.forEach(function(x){x.hadaf=HADAF_CODES.indexOf(String(x.code).toUpperCase())>-1});
@@ -1965,7 +1997,7 @@ function draftLoad(second){
   if(!d) return; if(d.printing)PRINT.choices=d.printing;
   if(!second) Object.keys(d.f||{}).forEach(function(id){var el=$(id); if(el&&el.type!=="file"&&!(el.tagName==="SELECT"&&id==="city"&&!el.querySelector('option[value="'+d.f[id]+'"]'))) el.value=d.f[id]});
   (d.c||[]).forEach(function(k){var i=k.indexOf("="),n=k.slice(0,i),v=k.slice(i+1);
-    document.querySelectorAll('[name="'+n+'"]').forEach(function(el){if(el.value===v)el.checked=true})});
+    document.querySelectorAll('[name="'+n+'"]').forEach(function(el){if(el.value===v&&!el.disabled)el.checked=true})});
   $("categoryOther").hidden=$("category").value!=="__other";
   $("courseOther").hidden=!wantsOther();
   $("heardOther").hidden=!document.querySelector('[name="heard"][value="__other"]:checked');
