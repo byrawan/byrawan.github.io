@@ -1146,10 +1146,11 @@ function pv2Allocate(lines,st,hasCode){
   return res;
 }
 function pv2Order(over){return pv2Allocate(selCourses().map(function(c){return pv2Line(c,over&&over.code===c.code?over.prov:provOf(c))}),pv2St(),!!PROMO)}
+function hybFee(c){return c&&typeof c.hf==="number"?c.hf:CONFIG.HYBRID_FEE}
 function lineFor(c,forceProv){
   var prov=forceProv||provOf(c), aha=prov==="aha";
   var orig=aha?CONFIG.AHA_PRICES[c.code]:c.price, mk=markupOf(c,aha), base=orig+mk;
-  var hyb=(!aha&&canHybrid(c)&&val("att_"+c.code)==="hyb")?CONFIG.HYBRID_FEE:0;
+  var hyb=(!aha&&canHybrid(c)&&val("att_"+c.code)==="hyb")?hybFee(c):0;
   var x=isChecked(c.code)?(pv2Order(forceProv?{code:c.code,prov:prov}:null).map[c.code]||{m:0,k:0}):{m:0,k:0};
   var off=x.m, pOff=x.k;
   var price=orig+hyb-off-pOff, sha=(!aha&&c.acc==="sha")?CONFIG.SHA_FEE:0;
@@ -1193,7 +1194,7 @@ function courseCard(c){
   }
   return w;
 }
-function attBlock(c,vert){return '<div id="attw_'+c.code+'" class="'+(vert?'attw-v':'')+'" style="display:grid;gap:6px"'+(vert?' hidden':'')+'><p class="cx-t">طريقة الحضور · Attendance</p><div class="choices two att2"><label class="opt attv"><input type="radio" name="att_'+c.code+'" value="in" checked><span><span class="at"><b>حضوري كامل</b>'+en2('In-person')+'<span class="att-time">وقت أطول</span><span class="hint">النظري والاختبار والعملي حضوريًا.</span></span><em class="atp inc">بدون رسوم إضافية</em></span></label><label class="opt attv"><input type="radio" name="att_'+c.code+'" value="hyb"><span><span class="at"><b>هايبرد</b>'+en2('Hybrid')+'<span class="att-time">وقت أقل</span><span class="hint">النظري والاختبار أونلاين؛ الحضور للعملي فقط.</span></span><em class="atp">+'+CONFIG.HYBRID_FEE+' ر.س</em></span></label></div></div>';}
+function attBlock(c,vert){return '<div id="attw_'+c.code+'" class="'+(vert?'attw-v':'')+'" style="display:grid;gap:6px"'+(vert?' hidden':'')+'><p class="cx-t">طريقة الحضور · Attendance</p><div class="choices two att2"><label class="opt attv"><input type="radio" name="att_'+c.code+'" value="in" checked><span><span class="at"><b>حضوري كامل</b>'+en2('In-person')+'<span class="att-time">وقت أطول</span><span class="hint">النظري والاختبار والعملي حضوريًا.</span></span><em class="atp inc">بدون رسوم إضافية</em></span></label><label class="opt attv"><input type="radio" name="att_'+c.code+'" value="hyb"><span><span class="at"><b>هايبرد</b>'+en2('Hybrid')+'<span class="att-time">وقت أقل</span><span class="hint">النظري والاختبار أونلاين؛ الحضور للعملي فقط.</span></span><em class="atp">'+(hybFee(c)?'+'+hybFee(c)+' ر.س':'بدون زيادة')+'</em></span></label></div></div>';}
 function provOpt(c,k,en,ic){
   return '<label class="opt prov p-'+k+'"><input type="radio" name="prov_'+c.code+'" value="'+k+'"><span><span class="pv">'+logo(k,ic)+'<span class="t">'+PROV_NAMES[k]+'</span><i>'+en+'</i><em class="pp" id="pp_'+c.code+'_'+k+'"></em></span></span></label>';
 }
@@ -1321,7 +1322,7 @@ function certSync(){
 }
 var VENUES={"مكة|PALS|2026-12-30":{t:"مكة - حي النسيم، مكاتب خطوة أولى",u:"https://maps.app.goo.gl/AdgDUgKXsY9ZiCoSA"}};
 function venueOf(it){var k=String((it&&(it.sess&&it.sess.key||it.key))||"").split("|").slice(0,3).join("|");return VENUES[k]||null}
-var EXTRA_SESSIONS=[{city:"جدة",code:"HSFA",s:{key:"جدة|HSFA|2026-12-19|13:00",label:"السبت 19/12 · 13:00",left:-1,t:1797674400000}},{city:"مكة",code:"PALS",over:{price:720,markup:0,cd:50},s:{key:"مكة|PALS|2026-12-30|5:00 م",label:"الأربعاء 30/12 · 5:00 م",left:-1,t:1798639200000}}];
+var EXTRA_SESSIONS=[{city:"جدة",code:"HSFA",s:{key:"جدة|HSFA|2026-12-19|13:00",label:"السبت 19/12 · 13:00",left:-1,t:1797674400000}},{city:"مكة",code:"PALS",over:{price:720,markup:0,cd:50,hf:0},s:{key:"مكة|PALS|2026-12-30|5:00 م",label:"الأربعاء 30/12 · 5:00 م",left:-1,t:1798639200000}}];
 function addExtraSessions(cat){try{if(!cat||!cat.items)return cat;EXTRA_SESSIONS.forEach(function(e){var c=cat.items.filter(function(x){return x.city===e.city&&String(x.code).toUpperCase()===e.code})[0];if(!c)return;if(e.over)Object.keys(e.over).forEach(function(k){c[k]=e.over[k]});c.sessions=c.sessions||[];if(!c.sessions.some(function(x){return x.key===e.s.key||String(x.key).indexOf(e.s.key.split("|")[2])>-1})){c.sessions.push(JSON.parse(JSON.stringify(e.s)));c.sessions.sort(function(a,b){return (a.t||0)-(b.t||0)});c.soon=false}})}catch(err){}return cat}
 /* حالة المقاعد لشهر محدد: closed = اكتملت المقاعد وتوقف التسجيل، left = أقصى عدد مقاعد يُعرض. ينتهي مفعولها تلقائيًا بنهاية الشهر */
 var SEATS={month:"2026-12",ar:"ديسمبر",en:"December",until:Date.parse("2027-01-01T00:00:00+03:00"),closed:["ATLS","AIRWAY","POCUS"],left:{BOSS:2}};
@@ -1545,7 +1546,7 @@ function buildSummary(){
   var courses=cs.map(function(c){
     var L=lineFor(c); if(wantsPrint(c.code)&&L.sha){L.print=PRINT_FEE;L.price+=PRINT_FEE} tot+=L.base+L.hyb; off+=L.off; pOff+=L.pOff; sha+=L.sha;
     return '<div class="rv-c c-'+(L.acc||c.acc||"att")+'"><div class="rv-h"><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span> '+esc(c.ar)+'</b><small>'+esc(c.en)+'</small></span><button type="button" class="sb-edit" data-go="2">تعديل · Edit</button><button type="button" class="sb-edit rv-rm" data-rm="'+esc(c.code)+'">إزالة · Remove</button></div>'+
-      '<div class="rv-m">'+m("المدينة · City:",esc($("city").value))+m("اعتماد الشهادة · Accreditation:",esc(L.provName||""))+m("طريقة الحضور · Attendance:",L.att?esc(L.att)+(L.hyb?" (Hybrid)":""):"")+m("الموعد · Date:",L.sess?esc(L.sess.label):"")+(venueOf(L)?m("المكان · Venue:",esc(venueOf(L).t)+' · <a href="'+venueOf(L).u+'" target="_blank" rel="noopener">الخريطة · Map</a>'):"")+'</div>'+
+      '<div class="rv-m">'+m("المدينة · City:",esc($("city").value))+m("اعتماد الشهادة · Accreditation:",esc(L.provName||""))+m("طريقة الحضور · Attendance:",L.att?esc(L.att)+(L.att===ATT_HYB?" (Hybrid)":""):"")+m("الموعد · Date:",L.sess?esc(L.sess.label):"")+(venueOf(L)?m("المكان · Venue:",esc(venueOf(L).t)+' · <a href="'+venueOf(L).u+'" target="_blank" rel="noopener">الخريطة · Map</a>'):"")+'</div>'+
       priceChips({base:L.base,orig:L.orig,hyb:L.hyb,off:L.off,pOff:L.pOff,promo:L.promo,price:L.price,sha:L.sha,print:L.print||0},true)+(L.sess?'<a class="calendar-review" href="'+calLink(L)+'" target="_blank" rel="noopener">'+svg('CAL',16)+'إضافة للتقويم · '+esc(c.code)+'</a>':'')+'</div>';
   }).join("");
   if(wantsOther()) courses+='<div class="rv-c"><div class="rv-h"><em class="ci">'+svg("PLUS",18,2.4)+'</em><span class="nm"><b>طلب دورة · Request</b><small>'+esc($("courseOther").value)+'</small></span><button type="button" class="sb-edit" data-go="2">تعديل · Edit</button></div><p class="pnote" style="margin:0">تُؤكَّد الرسوم عند التواصل معكم · Fees will be confirmed</p></div>';
