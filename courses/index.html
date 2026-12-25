@@ -1853,7 +1853,14 @@ function submitItem(k){
   }
   function bad(e){var d="";try{d=(e&&(e.error||e.message))||"";d=String(d).replace(/^Error:\s*/,"").slice(0,120)}catch(x){}btn.disabled=false;btn.textContent="إعادة المحاولة · Retry";payFail(k,"go","تعذّر الإرسال، يُرجى المحاولة مرة أخرى · Could not send, please try again"+(d?" ["+d+"]":""))}
   if(!live){setTimeout(function(){ok({ref:"MH-"+(54+k),orderId:"MH-0054"})},600);return}
-  google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else bad(res)}).withFailureHandler(bad).submitCourse(p);
+  // إذا انقطع الرد (مو رفض من السيرفر) نعيد الإرسال مرة واحدة: السيرفر يتعرّف على الطلب ويرجّع نفس الرقم بدون تكرار
+  function send(again){
+    google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else bad(res)}).withFailureHandler(function(e){
+      if(!again&&(e instanceof TypeError||e instanceof SyntaxError)){btn.textContent="نتأكد من وصول طلبك… · Checking…";setTimeout(function(){send(true)},1500);return}
+      bad(e);
+    }).submitCourse(p);
+  }
+  send(false);
 }
 function orderSave(){
   try{
