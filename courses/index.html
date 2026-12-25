@@ -1156,7 +1156,7 @@ function lineFor(c,forceProv){
   var price=orig+hyb-off-pOff, sha=(!aha&&c.acc==="sha")?CONFIG.SHA_FEE:0;
   return {code:c.code,ar:c.ar,en:c.en,acc:c.acc,prov:prov||"",provName:prov?PROV_NAMES[prov]||"":"",
     orig:orig,base:base,hyb:hyb,off:off,pOff:pOff,promo:pOff?PROMO.code:"",price:price,sha:sha,transfer:price-sha,
-    att:canHybrid(c)&&!aha?(hyb?ATT_HYB:ATT_IN):"",sess:sessOf(c.code),hadaf:c.hadaf&&!aha,city:c.city};
+    att:canHybrid(c)&&!aha?(val("att_"+c.code)==="hyb"?ATT_HYB:ATT_IN):"",sess:sessOf(c.code),hadaf:c.hadaf&&!aha,city:c.city};
 }
 function isChecked(code){var el=document.querySelector('[name="course"][value="'+code+'"]');return !!(el&&el.checked)}
 
