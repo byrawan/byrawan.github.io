@@ -1851,9 +1851,9 @@ function submitItem(k){
     renderPay();
     var c=document.querySelector("#pCards .pc.cur"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  function bad(){btn.disabled=false;btn.textContent="إعادة المحاولة · Retry";payFail(k,"go","تعذّر الإرسال، يُرجى المحاولة مرة أخرى · Could not send, please try again")}
+  function bad(e){var d="";try{d=(e&&(e.error||e.message))||"";d=String(d).replace(/^Error:\s*/,"").slice(0,120)}catch(x){}btn.disabled=false;btn.textContent="إعادة المحاولة · Retry";payFail(k,"go","تعذّر الإرسال، يُرجى المحاولة مرة أخرى · Could not send, please try again"+(d?" ["+d+"]":""))}
   if(!live){setTimeout(function(){ok({ref:"MH-"+(54+k),orderId:"MH-0054"})},600);return}
-  google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else bad()}).withFailureHandler(bad).submitCourse(p);
+  google.script.run.withSuccessHandler(function(res){if(res&&res.ok)ok(res);else bad(res)}).withFailureHandler(bad).submitCourse(p);
 }
 function orderSave(){
   try{
