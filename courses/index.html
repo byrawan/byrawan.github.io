@@ -1559,7 +1559,7 @@ function buildSummary(){
   if(pe) printCard='<div class="rv-c c-sha" id="rvPrint"><div class="rv-h"><span class="nm"><b>طباعة الرخصة · اختياري</b><small>35 ريال لكل رخصة، شامل الضريبة</small></span></div><p class="pnote">اختَر الطباعة لكل دورة بشكل مستقل. الاستلام من المركز يوم الأحد والاثنين في أوقات العمل.</p>'+cs.filter(function(c){return lineFor(c).sha>0}).map(function(c){var code=c.code,choice=printChoice(code),fee=choice===true?PRINT_FEE:0;if(choice!==null&&!PRINT.edit[code])return '<div class="print-row"><div class="compact-line"><span><b dir="ltr">'+esc(code)+'</b> · '+(choice?'طباعة الرخصة · '+fee+' ر.س':'بدون طباعة')+'</span><button type="button" class="sb-edit" data-print-edit="'+esc(code)+'">تعديل</button></div></div>';return '<div class="print-row"><b dir="ltr">'+esc(code)+'</b><div class="choices two"><label class="opt"><input type="radio" name="printOpt_'+esc(code)+'" data-print-code="'+esc(code)+'" value="yes"'+(choice===true?' checked':'')+'><span>أرغب · +35 ر.س</span></label><label class="opt"><input type="radio" name="printOpt_'+esc(code)+'" data-print-code="'+esc(code)+'" value="no"'+(choice===false?' checked':'')+'><span>لا أرغب</span></label></div></div>'}).join('')+'</div>';
   if(PERSON_CONFIRMED) person='<div class="rv-c rv-p" id="reviewPerson"><div class="rv-h"><span class="nm"><b class="confirmed-mark">✓ تم تأكيد بياناتك</b><small>Personal details confirmed</small></span><button type="button" class="sb-edit" data-go="1">تعديل · Edit</button></div><p class="person-mini">'+esc($("nameAr").value)+' · '+esc($("email").value)+'</p></div>';
   else person=person.replace('</div></div>','</div><button type="button" class="btn review-confirm" id="confirmPerson">تأكيد صحة بياناتي</button></div>');
-  $("summary").innerHTML=person+printCard+courses;
+  var pb=$("promoBox");$("summary").innerHTML=person+printCard+courses;var rp=$("rvPrint");if(rp)rp.before(pb);else $("sumTot").before(pb);
   var confirm=$("confirmPerson");if(confirm)confirm.onclick=function(){if(!check(1)){show(1);return}PERSON_CONFIRMED=true;PERSON_SNAPSHOT=personalSnapshot();buildSummary()};
   $("summary").querySelectorAll("[data-print-edit]").forEach(function(b){b.onclick=function(){PRINT.edit[b.dataset.printEdit]=true;buildSummary()}});
   $("sumTot").innerHTML=(cs.length?'<div class="rv-tot">'+rows([["المجموع قبل الخصم · Subtotal",(off||pOff)?tot+" ر.س":""],["خصم كود "+(PROMO?PROMO.code:"")+" · Code discount",pOff?"− "+pOff+" ر.س":"","d"],["خصم الدورات المتعددة · Multi-course discount",off?"− "+off+" ر.س":"","d"],["طباعة البطاقة البلاستيكية · Card printing",prt?"+ "+prt+" ر.س":""],["منها رسوم جمعية القلب السعودية · incl. SHA fee",sha?sha+" ر.س":""],["المبلغ الإجمالي · Total",(tot-off-pOff+prt)+" ر.س SAR","big"]])+
@@ -2029,7 +2029,7 @@ function setMK(code){
   if(MK){try{sessionStorage.setItem("mh-mk",MK)}catch(e){}}
   mkUI();
 }
-function mkUI(){var n=$("mkNote");if(!n)return;n.hidden=!MK;n.innerHTML=MK?'✦ <span>التسجيل عن طريق الشريك</span> <b dir="ltr">'+esc(MK)+'</b>':""}
+function mkUI(){var n=$("mkNote");if(!n)return;n.hidden=true;n.innerHTML=""}
 try{setMK(sessionStorage.getItem("mh-mk")||"")}catch(e){}
 function resumeOrder(){
   var o=orderLoad(); if(!o||!o.items||!Object.keys(o.refs||{}).length) return false;
