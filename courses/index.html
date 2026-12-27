@@ -328,6 +328,10 @@ textarea{min-height:64px;resize:vertical}
 .seat-n a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#1b7f45;color:#fff;font-weight:700;border-radius:12px;padding:10px 14px;font-size:14px}
 .seat-n.few{background:#fdf1d8;border-color:#f0d9a8;color:#6f460b}
 .fullb.soonb{background:#e9f6ee;color:#1f6b45}
+.min-n{margin:2px 4px 0;font-size:11.5px;color:var(--muted)}
+.opt.slot>span{flex-wrap:wrap}
+.min-s{display:block;flex-basis:100%;width:100%;font-style:normal;font-size:11.5px;font-weight:600;color:#8a5a12;margin-top:2px}
+.min-s.ok{color:#1f6b45} .min-s[hidden]{display:none}
 .fullb{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);background:#eee9e1;border-radius:20px;padding:1px 8px;margin-top:4px;width:max-content}
 .nocert{margin-top:8px}
 .nocert>span{min-height:40px;padding:7px 12px;font-size:13.5px}
@@ -1168,6 +1172,7 @@ function courseCard(c){
   var l=document.createElement("label"); l.className="opt course c-"+c.acc+(full?" full":"");
   l.innerHTML='<input type="checkbox" name="course" value="'+c.code+'"'+(full?' disabled':'')+'><span><em class="ci">'+svg(iconKey(c))+'</em><span class="nm"><b><span class="cc">'+c.code+'</span>'+c.ar+'</b><i>'+c.en+'</i>'+(c.hadaf?'<em class="hdf" id="hdf_'+c.code+'">رسومها مؤهلة للاسترداد من هدف · HADAF eligible</em>':'')+(isMakkah(c)?'<em class="mk-tag">تُعقد عند اكتمال العدد · Runs when minimum is met</em>':'')+(c.seatNote==="full"?'<em class="fullb">اكتملت المقاعد · Fully booked</em>':soon?'<em class="fullb soonb">مواعيد جديدة قريبًا · New dates soon</em>':full?'<em class="fullb">مكتملة · Full</em>':'')+'</span><span class="price" id="pr_'+c.code+'"></span></span>';
   w.appendChild(l);
+  if(c.seatNote!=="full"){var mq=document.createElement("p"); mq.className="min-n"; mq.textContent="الحد الأدنى لإقامة الدورة "+MIN_TRAINEES+" متدربين · Minimum "+MIN_TRAINEES+" trainees"; w.appendChild(mq);}
   var sb=seatBox(c); if(sb) w.appendChild(sb);
   if(full) return w;
   var inner="", dual=isDual(c);
@@ -1185,7 +1190,7 @@ function courseCard(c){
   if(c.sessions.length){
     inner+='<div id="sw_'+c.code+'" style="display:grid;gap:8px"><p class="cx-t">اختر الموعد · Choose a date</p><div class="choices">'+c.sessions.map(function(x){
       var dis=x.left===0, tag=dis?'<em class="st full">مكتمل · Full</em>':(x.left>0&&x.left<=5?'<em class="st few">'+(x.left===1?'متبقٍ مقعد واحد · One left':x.left===2?'متبقٍ مقعدان · Two left':'متبقٍ '+x.left+' مقاعد · '+x.left+' left')+'</em>':'');
-      return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+x.label+tag+'</span></label>';
+      return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+x.label+tag+(dis?'':'<em class="min-s" data-sk="'+esc(seatKey(x.key))+'" hidden></em>')+'</span></label>';
     }).join("")+'</div></div>';
   }
   if(inner){
@@ -1201,6 +1206,7 @@ function provOpt(c,k,en,ic){
 function renderCourses(){
   var box=$("courses"); box.innerHTML="";
   COURSES.forEach(function(c){box.appendChild(courseCard(c))});
+  paintSeats();
   var l=document.createElement("label"); l.className="opt course c-other";
   l.innerHTML='<input type="checkbox" name="course" value="OTHER"><span><em class="ci">'+svg("PLUS",18,2.4)+'</em><span class="nm"><b>دورة غير موجودة في القائمة</b><i>Request another course</i></span><span></span></span>';
   box.appendChild(l);
@@ -1339,6 +1345,28 @@ function applySeats(cat){
   });
   return cat;
 }
+/* الحد الأدنى لإقامة أي دورة، وعدّاد المسجلين لكل موعد (أعداد فقط) من السيرفر. بدون رد من السيرفر يبقى سطر الحد الأدنى وحده */
+var MIN_TRAINEES=4, SEAT_COUNTS=null;
+function seatKey(k){return String(k||"").split("|").slice(0,3).join("|").toUpperCase()}
+function paintSeats(){
+  if(!SEAT_COUNTS) return;
+  [].forEach.call(document.querySelectorAll(".min-s"),function(el){
+    var n=SEAT_COUNTS[el.getAttribute("data-sk")]||0, r=MIN_TRAINEES-n;
+    el.hidden=!n; el.className="min-s"+(r<=0?" ok":"");
+    if(!n) return;
+    el.textContent=r<=0?"اكتمل الحد الأدنى · التسجيل متاح · Minimum reached":
+      (r===1?"باقي مقعد واحد":r===2?"باقي مقعدان":"باقي "+r+" مقاعد")+" لاكتمال العدد · "+r+" more needed";
+  });
+}
+function loadSeatCounts(){
+  if(!live||typeof EXEC==="undefined") return;
+  fetch(EXEC,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:'{"fn":"getSeatCounts","args":[]}'})
+    .then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.ok||!j.result||!j.result.counts) return;
+      var m={}; Object.keys(j.result.counts).forEach(function(k){m[seatKey(k)]=(m[seatKey(k)]||0)+Number(j.result.counts[k]||0)});
+      SEAT_COUNTS=m; paintSeats();
+    }).catch(function(){});
+}
 function seatBox(c){
   if(!c.seatNote) return null;
   var d=document.createElement("div");
@@ -1362,6 +1390,7 @@ function initCatalog(cat){
   draftLoad();
   if(sel.value) setCity(sel.value), draftLoad(true);
   afterCatalog();
+  paintSeats(); if(!SEAT_COUNTS) loadSeatCounts();
 }
 NATIONALITIES.concat(["__other|Other"]).forEach(function(n){var p=n.split("|"),o=document.createElement("option");o.value=p[0];o.textContent=(p[0]==="__other"?"أخرى":p[0])+" · "+p[1];$("nationality").appendChild(o)});
 function natSync(){

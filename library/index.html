@@ -481,7 +481,7 @@ const EDITOR=(()=>{
   return[[L,t],[L+w,t],[L,b],[L+w,b]];}
  function mapText(s,str){const G=s.stack[s.stack.length-1];let o;if(G)o=G.o;else o=s.O['f:'+str]||s.O['f:'+str+'#2'];const t=o&&o.t&&o.t[str];return t!=null?t:str}
  // a group: everything drawn inside moves/scales/hides together
- function open(s,id){const n=(s.cnt[id]=(s.cnt[id]||0)+1);const key=n>1?id+'#'+n:id;const o=id==='logo'?{}:(s.O[key]||{});const nat=(CACHE[s.key]||{})[key];
+ function open(s,id){const n=(s.cnt[id]=(s.cnt[id]||0)+1);const key=n>1?id+'#'+n:id;const o=s.O[key]||{};const nat=(CACHE[s.key]||{})[key];
   const sc=o.s||1,dx=o.dx||0,dy=o.dy||0;let cx=0,cy=0;if(nat){cx=nat.x+nat.w/2;cy=nat.y+nat.h/2}else if(sc!==1)s.rerun=true;const useS=nat?sc:1;
   const c=s.ctx;c.save();c.translate(cx+dx,cy+dy);c.scale(useS,useS);c.translate(-cx,-cy);if(o.hide)c.globalAlpha=0;else if(o.a!=null)c.globalAlpha*=o.a;
   const G={key,o,box:null,texts:[],cx,cy,dx,dy,sc:useS,ncy:nat?nat.y+nat.h/2:null,ghost:c.globalAlpha===0&&!o.hide};s.stack.push(G);return G}
@@ -572,7 +572,7 @@ const EDITOR=(()=>{
   function show(){if(pend){pend=false;renderBar()}const r=cur();if(!r||r.hide){box.hidden=true;return}const k=cv.clientWidth/cv.width;box.hidden=false;
    box.style.left=(r.box.x*k-3)+'px';box.style.top=(r.box.y*k-3)+'px';box.style.width=(r.box.w*k+6)+'px';box.style.height=(r.box.h*k+6)+'px'}
   function pos(e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]}
-  function hit(p){const pad=12;const c=recs().filter(r=>!r.hide&&!/^logo(#\d+)?$/.test(r.id)&&p[0]>=r.box.x-pad&&p[0]<=r.box.x+r.box.w+pad&&p[1]>=r.box.y-pad&&p[1]<=r.box.y+r.box.h+pad);c.sort((a,b)=>a.box.w*a.box.h-b.box.w*b.box.h);return c[0]||null}
+  function hit(p){const pad=12;const c=recs().filter(r=>!r.hide&&p[0]>=r.box.x-pad&&p[0]<=r.box.x+r.box.w+pad&&p[1]>=r.box.y-pad&&p[1]<=r.box.y+r.box.h+pad);c.sort((a,b)=>a.box.w*a.box.h-b.box.w*b.box.h);return c[0]||null}
   function deselect(){sel=null;wrapEl.classList.remove('sel');closeSheet();show()}
   cv.addEventListener('pointerdown',e=>{const p=pos(e);const r=hit(p);if(!r){deselect();return}
    const now=Date.now(),dbl=lastTap.id===r.id&&now-lastTap.t<380;lastTap={t:now,id:r.id};
@@ -614,6 +614,8 @@ const EDITOR=(()=>{
    if(a==='nocol'){set(x=>delete x.col,true);setTimeout(openSheet,60)}});
   function renderBar(){const hidden=recs().filter(x=>x.hide);const edited=Object.keys(ALL[o.key()]||{}).filter(k=>k!=='__add'||(ALL[o.key()].__add||[]).length).length;
    let h=`<p class="edhint">انقر مرة للتحريك، ومرتين للتعديل.</p><select class="edbtn edadd" aria-label="إضافة عنصر"><option value="">+ إضافة عنصر</option><option value="box">مربع نص</option><option value="sha">شعار جمعية القلب</option><option value="jol">شعار JOL</option>${o.menu?'<optgroup label="إظهار وإخفاء">'+o.menu().map(([k,n])=>`<option value="t:${esc(k)}">${esc(n)}</option>`).join('')+'</optgroup>':''}</select><button type="button" class="edbtn" data-act="undo"${stack().length?'':' disabled'}>↶ تراجع</button>`;
+   const lg=recs().find(x=>x.id==='logo');
+   if(lg)h+=`<button type="button" class="edbtn" data-logo="toggle">${lg.hide?'إظهار شعار روان هب':'إخفاء شعار روان هب'}</button>`+(lg.hide?'':'<button type="button" class="edbtn" data-logo="edit">حجم الشعار وشفافيته</button>');
    if(edited)h+=`<button type="button" class="edbtn" data-act="all">رجوع للتصميم الأصلي</button>`;
    if(hidden.length)h+=hidden.map(x=>`<button type="button" class="edbtn" data-show="${esc(x.id)}">إرجاع ${esc(nameOf(x))}</button>`).join('');
    bar.innerHTML=h}
@@ -623,6 +625,8 @@ const EDITOR=(()=>{
    const el={id,type,x:W/2,y:H/2,fill:type==='box'?(P.boxInk||'#FFFFFF'):(type==='text'?(P.ink||'#2F3B33'):(P.accent||'#C8553D')),bg:P.accent||'#2F3B33',size:Math.round(56*u),text:type==='box'?'نص مميز':'اكتب هنا',w:type==='line'?Math.round(320*u):Math.round(220*u),h:type==='line'?Math.round(8*u):Math.round(type==='circle'?220*u:140*u)};
    const A=ov();A.__add=(A.__add||[]).concat(el);persist();sel='u:'+id;wrapEl.classList.add('sel');redraw();setTimeout(()=>{show();openSheet()},120);});
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const O=ov();
+   if(b.dataset.logo==='edit'){sel='logo';wrapEl.classList.add('sel');show();openSheet();return}
+   if(b.dataset.logo==='toggle'){push(true);const x=O.logo||(O.logo={});if(x.hide)delete x.hide;else x.hide=true;persist();pend=true;redraw();return}
    if(b.dataset.show){push(true);const x=O[b.dataset.show];if(x)delete x.hide;persist();redraw();pend=true;return}
    if(b.dataset.act==='undo'){undo();return}
    if(b.dataset.act==='all'){push(true);delete ALL[o.key()];persist();deselect();redraw();pend=true}});
@@ -1632,7 +1636,7 @@ if(ok&&saved&&saved.t&&Date.now()-saved.t<6*3600*1000){sp.hidden=true;}else lock
 
 const __RHL={};['dark','light'].forEach(k=>{const i=new Image();i.onload=()=>{try{draw();}catch(e){}};i.src=CM_LOGOS[k].src;__RHL[k]=i;});
 let __EDITOR=false;
-const __PREF=['tpl','size','platform','month','city','catTpl','catSpeed','catNoDates','showPrices'];
+const __PREF=['tpl','size','platform','month','city','catTpl','catSpeed','catNoDates','catNoLogo','showPrices'];
 const __LOCAL={mkOff:[],mkPrice:{},mkCodeOn:false};
 function __noop(){}
 function __regLink(){const el=document.getElementById('meLink');const v=String(el?el.value:'').trim();try{const u=new URL(v);if(u.protocol==='https:'&&u.hostname==='byrawan.github.io'&&u.pathname.indexOf('/courses')===0)return u.href;}catch(e){}return 'https://byrawan.github.io/courses/';}
@@ -1661,7 +1665,6 @@ function __prefs(){let ls=null;try{ls=JSON.parse(localStorage.getItem('rawan_sch
   Object.keys(__LOCAL).forEach(k=>{S[k]=ls&&ls[k]!=null?ls[k]:JSON.parse(JSON.stringify(__LOCAL[k]));});
   if(!PLATFORMS[S.platform])S.platform=(S.size==='post'||S.size==='square')?'square':'story';S.size=PLATFORMS[S.platform].size;
   S.pose='';S.period='all';{const ma=monthsAvail();if(S.month&&!ma.includes(S.month))S.month=ma[0]||'';}if(S.city&&S.city!=='all'&&!CITIES.includes(S.city))S.city='جدة';
-  Object.values(S.layers||{}).forEach(L=>{if(L&&L.blocks&&L.blocks.logo)delete L.blocks.logo.hide;});
   if(!__EDITOR){const p=String(__me().phone||'').replace(/[^0-9+]/g,'');if(p)S.phone=p;}}
 function __setRole(){__R.host.dataset.role=__EDITOR?'admin':'mk';}
 let __mkSig='';
@@ -1851,9 +1854,9 @@ const BFIELD={tag:"tag",title:"title",sub:"sub",phone:"phone",handle:"handle",no
 const BTEXT={footLabel:"للتسجيل والاستفسار واتساب"};
 const LKEY=()=>(S.city||'all')+':'+S.tpl+':'+S.size;
 function layer(){if(!S.layers||typeof S.layers!=='object')S.layers={};const k=LKEY();if(!S.layers[k])S.layers[k]={blocks:{},els:[]};const L=S.layers[k];if(!L.blocks)L.blocks={};if(!Array.isArray(L.els))L.els=[];return L;}
-function bo(id){if(id==='logo')return{};return layer().blocks[id]||{};}
+function bo(id){return layer().blocks[id]||{};}
 function xbox(b,o){const s=o.s||1,cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;return[cx+(o.dx||0)-b[2]*s/2,cy+(o.dy||0)-b[3]*s/2,b[2]*s,b[3]*s];}
-function blk(ctx,id,b,fn){const o=bo(id);if(id!=='logo')HITS.push({id,base:true,box:xbox(b,o),hidden:!!o.hide});if(o.hide)return;
+function blk(ctx,id,b,fn){const o=bo(id);HITS.push({id,base:true,box:xbox(b,o),hidden:!!o.hide});if(o.hide)return;
   const s=o.s||1,cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;ctx.save();ctx.translate(cx+(o.dx||0),cy+(o.dy||0));ctx.scale(s,s);ctx.translate(-cx,-cy);if(o.a!=null)ctx.globalAlpha*=o.a;if(o.ls&&('letterSpacing' in ctx))ctx.letterSpacing=o.ls+'px';fn(o);ctx.restore();}
 let CATCTX=false;
 function autoTitle(){if(CATCTX&&S.catNoDates)return S.priceTitle||'دوراتنا وأسعارها';if(S.tpl==='price')return (S.priceTitle&&S.priceTitle!=='دوراتنا وأسعارها')?S.priceTitle:'تعرّف على دوراتنا';if(S.titleAuto===false)return S.title||'';if(S.month&&(!S.period||S.period==='all'))return "دورات "+fmtM.format(parseD(S.month+'-01'));const v=visible();if(!v.length||!parseD(v[0].date))return S.title||'';
@@ -2448,6 +2451,7 @@ function catPages(){if(!S.catPages||typeof S.catPages!=='object')S.catPages={};c
 const sKey=s=>s?(s.type==='course'?'course':s.type==='extra'?s.sid:s.type):'x';
 const pKey=s=>s?(s.type==='course'?'course:'+labelOf(s.it.c):s.type==='extra'?s.sid:s.type):'x';
 function E(ctx,id,b,meta,fn){const s=CUR_S,key=sKey(s)+':'+id,o=(clayer().blocks[key])||{};
+  if(id==='logo'&&S.catNoLogo)return;
   if(CCAP)CHITS.push({id:key,base:true,box:xbox(b,o),hidden:!!o.hide,meta,s});
   if(o.hide)return;const sc=o.s||1,cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;ctx.save();ctx.translate(cx+(o.dx||0),cy+(o.dy||0));ctx.scale(sc,sc);ctx.translate(-cx,-cy);if(o.a!=null)ctx.globalAlpha*=o.a;if(o.ls&&('letterSpacing' in ctx))ctx.letterSpacing=o.ls+'px';fn(o);if(id==='price'&&s&&s.type==='course'&&s.it&&s.it.c)__catPx(ctx,b,s.it.c);ctx.restore();}
 const tx=(o,d)=>o.text!=null?o.text:d;
@@ -2641,7 +2645,7 @@ function trace(ctx,x0,x1,yc,amp,T,color,ampAt){const speed=520,period=300,span=x
 function monBg(ctx){ctx.fillStyle="#111915";ctx.fillRect(0,0,CW,CH);ctx.save();ctx.strokeStyle="rgba(202,215,197,.06)";ctx.lineWidth=2;
   for(let x=0;x<=CW;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,CH);ctx.stroke();}for(let y=0;y<=CH;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CW,y);ctx.stroke();}
   const g=ctx.createRadialGradient(CW/2,CH/2,CH*0.2,CW/2,CH/2,CH*0.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.55)");ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);ctx.restore();}
-function monTop(ctx,T,label){logo(ctx,60,96,0.7,true);const on=Math.floor(T*2)%2===0;ctx.fillStyle=on?C.redL:"rgba(224,112,90,.35)";ctx.beginPath();ctx.arc(CW-82,128,12,0,Math.PI*2);ctx.fill();
+function monTop(ctx,T,label){E(ctx,'logo',[60,86,210,77],{k:'logo',l:'الشعار'},()=>logo(ctx,60,96,0.7,true));const on=Math.floor(T*2)%2===0;ctx.fillStyle=on?C.redL:"rgba(224,112,90,.35)";ctx.beginPath();ctx.arc(CW-82,128,12,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=C.sage;font(ctx,30,800);rtext(ctx,label,CW-108,140);}
 function monBox(ctx,x,y,w,h,lbl,color){color=color||null;rr(ctx,x,y,w,h,26);ctx.strokeStyle=color||"rgba(202,215,197,.3)";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=color||C.sage;font(ctx,24,800);rtext(ctx,lbl,x+w-24,y+40);}
 
@@ -2697,7 +2701,7 @@ const TX=170,TW_=740,TY=232;
 function bars(ctx,x,y,w,h,seed){let r=0;for(const ch of String(seed))r=(r*31+ch.charCodeAt(0))>>>0;let xx=x;ctx.fillStyle=C.deep;
   while(xx<x+w){r=(r*1103515245+12345)>>>0;const bw=2+(r%5);if((r>>8)%3)ctx.fillRect(xx,y,bw,h);xx+=bw+2+((r>>4)%3);}}
 function machine(ctx,label){ctx.save();ctx.shadowColor="rgba(47,59,51,.25)";ctx.shadowBlur=30;ctx.shadowOffsetY=10;rr(ctx,110,140,CW-220,110,40);ctx.fillStyle=C.deep;ctx.fill();ctx.restore();
-  rr(ctx,TX-10,212,TW_+20,18,9);ctx.fillStyle="#141413";ctx.fill();logo(ctx,140,150,0.5,true);ctx.fillStyle=C.sage;font(ctx,28,800);rtext(ctx,label,CW-150,198);}
+  rr(ctx,TX-10,212,TW_+20,18,9);ctx.fillStyle="#141413";ctx.fill();E(ctx,'logo',[140,143,150,55],{k:'logo',l:'الشعار'},()=>logo(ctx,140,150,0.5,true));ctx.fillStyle=C.sage;font(ctx,28,800);rtext(ctx,label,CW-150,198);}
 function ticketShape(ctx,h,perf){ctx.beginPath();const r=26,x=TX,y=TY,w=TW_;ctx.moveTo(x,y);ctx.lineTo(x+w,y);
   if(perf){ctx.lineTo(x+w,y+perf-r);ctx.arc(x+w,y+perf,r,-Math.PI/2,Math.PI/2,true);}ctx.lineTo(x+w,y+h-20);ctx.quadraticCurveTo(x+w,y+h,x+w-20,y+h);ctx.lineTo(x+20,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-20);
   if(perf){ctx.lineTo(x,y+perf+r);ctx.arc(x,y+perf,r,Math.PI/2,-Math.PI/2,true);}ctx.closePath();}
@@ -2907,6 +2911,7 @@ function selHTML(){const L=layer(),hit=selHit();let h='';
     if(kind==='text')h+=`<label>النص<input data-t="btext" id="elText" value="${esc(btext(id))}"${id==='phone'?' dir="ltr"':''}></label>`;
     if(id==='content')h+=`<p class="hint">تفاصيل الدورات تتعدل من قائمة «الدورات» تحت.</p>`;
     if(id==='character')h+=`<p class="hint">غيّر الشخصية من «الشخصية» بالأعلى.</p>`;
+    if(kind==='logo')h+=rng('الحجم','bs',o.s||1,0.3,2.5,0.05);
     if(kind==='logo')h+=seg('bdark',[['', 'تلقائي'],[false,'للفاتحة'],[true,'للغامقة']],o.dark==null?'':o.dark);
     if(kind==='text'||kind==='shape')h+=`<div class="lbl">${id==='tag'?'لون الخلفية':'اللون'}</div>`+sw(o.color,'bcolor');
     if(id==='tag'||id==='phone')h+=`<div class="lbl">${id==='tag'?'لون النص':'لون الأيقونة'}</div>`+sw(o.ink,'bink');
@@ -2918,7 +2923,7 @@ function panel(){
   cv.style.touchAction=SEL?'none':'pan-y pinch-zoom';
   const L=layer();let h='';
   const top=`<div class="tools"><button class="btn sm ghost" type="button" id="undoBtn"${UNDO.length?'':' disabled'}>تراجع</button>
-    <select id="addSel" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">مربع نص</option><option value="partner">شعار JOL</option><option value="partnerBg">شعار JOL خلفية باهتة</option>${window.__RH_TG?'<optgroup label="إظهار وإخفاء">'+window.__RH_TG.opts()+'</optgroup>':''}</select></div>`;
+    <select id="addSel" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">مربع نص</option><option value="partner">شعار JOL</option><option value="partnerBg">شعار JOL خلفية باهتة</option>${window.__RH_TG?'<optgroup label="إظهار وإخفاء">'+window.__RH_TG.opts()+'</optgroup>':''}</select>${HITS.some(h=>h.id==='logo')?`<button class="btn sm ghost" type="button" data-act2="logoToggle">${bo('logo').hide?'إظهار شعار روان هب':'إخفاء شعار روان هب'}</button>`+(bo('logo').hide?'':'<button class="btn sm ghost" type="button" data-act2="logoEdit">حجم الشعار وشفافيته</button>'):''}</div>`;
   const hit=selHit();
   if(!SEL||!hit){
     const hidden=Object.entries(L.blocks).filter(([k,o])=>o.hide&&BLABEL[k]);
@@ -2951,6 +2956,8 @@ const onClick=ev=>{const b=ev.target.closest('button');if(!b)return;const L=laye
   if(b.dataset.show){pushUndo();const o=L.blocks[b.dataset.show];if(o)delete o.hide;draw();panel();save();return;}
   const a=b.dataset.act2;if(!a)return;
   if(a==='openSheet'){openSheet();return;}
+  if(a==='logoToggle'){pushUndo();const o=L.blocks.logo||(L.blocks.logo={});if(o.hide)delete o.hide;else o.hide=true;SEL=null;closeSheet();draw();panel();save();return;}
+  if(a==='logoEdit'){SEL='logo';draw();panel();openSheet();return;}
   if(a==='deselect'){SEL=null;closeSheet();draw();panel();return;}
   if(a==='resetAsk'){__R.getElementById('resetConfirm').hidden=false;return;}
   if(a==='resetNo'){__R.getElementById('resetConfirm').hidden=true;return;}
@@ -3136,7 +3143,7 @@ function cRender(){if(!CEDIT){CP.innerHTML='';return;}buildTL();
   const s=curScene(),pre=sKey(s)+':',hidden=CHITS.filter(h=>h.hidden&&h.base&&h.id.startsWith(pre));
   const h=csel();
   CP.innerHTML=`<div class="tools"><button class="btn sm ghost" type="button" data-ca="undo"${cU.length?'':' disabled'}>تراجع</button>
-    <select id="cAdd" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">نص</option><option value="number">رقم</option><option value="rect">مستطيل</option><option value="circle">دائرة</option><option value="pulse">خط نبض</option><option value="logo">الشعار</option><option value="icon">أيقونة</option><option value="image">شخصية</option></select></div>`+
+    <select id="cAdd" aria-label="إضافة عنصر" style="width:auto;min-height:38px;font-size:14px;font-weight:800"><option value="">+ إضافة عنصر</option><option value="text">نص</option><option value="number">رقم</option><option value="rect">مستطيل</option><option value="circle">دائرة</option><option value="pulse">خط نبض</option><option value="logo">الشعار</option><option value="icon">أيقونة</option><option value="image">شخصية</option></select><button class="btn sm ghost" type="button" data-ca="logoToggle">${S.catNoLogo?'إظهار شعار روان هب':'إخفاء شعار روان هب'}</button>${S.catNoLogo?'':'<button class="btn sm ghost" type="button" data-ca="logoEdit">حجم الشعار وشفافيته</button>'}</div>`+
     (h?`<div class="head"><div class="lbl">محدد: ${esc(h.el?'عنصر مضاف':(h.meta&&h.meta.l)||'عنصر')}</div><div class="tools"><button class="btn sm" type="button" data-ca="open">تعديل</button><button class="btn sm ghost" type="button" data-ca="desel">إلغاء التحديد</button></div></div>`
       :`<p class="hint">انقر مرة للتحريك، ومرتين للتعديل.${s&&s.type==='course'?' مكان وحجم العناصر في صفحة الدورة ينطبق على كل صفحات الدورات، والكلام والمواعيد خاصة بكل دورة.':''}</p>`)+
     (hidden.length?`<div><div class="lbl">عناصر محذوفة من هذه الصفحة</div><div class="chips" style="flex-wrap:wrap">${hidden.map(x=>`<button class="chip" type="button" data-cshow="${x.id}">إرجاع ${esc(x.meta.l||'')}</button>`).join('')}</div></div>`:'')+
@@ -3208,6 +3215,7 @@ function renderCSheet(){if(!csheet)return;const h=csel();if(!h){closeCSheet();re
     if(m.k==='offers')t+=`<div class="sesslist">${(S.offers||[]).map(of=>`<div class="offer" data-coid="${of.id}"><label>العنوان<input data-cok="title" value="${esc(of.title)}"></label><label>التفاصيل<input data-cok="desc" value="${esc(of.desc)}"></label></div>`).join('')}</div>`;
     if(m.k==='image')t+=`<p class="hint">يمكن حذفها وإضافة شخصية أخرى من «+ إضافة عنصر».</p>`;
     if(m.k!=='image'&&m.k!=='logo'&&m.k!=='group')t+=`<div class="lbl">اللون</div>`+sw(o.color,'bcolor');
+    if(m.k==='logo')t+=rng('الحجم','bsz',o.s||1,0.3,2.5,0.05);
     t+=rng('الشفافية','ba',o.a??1,0.1,1,0.05);}
   CSB.innerHTML=t;cDirty=false;
   const r=cat.getBoundingClientRect(),ey=r.top+h.box[1]*r.height/CH;if(ey>window.innerHeight*0.5||ey<70)window.scrollBy({top:ey-140,behavior:'smooth'});}
@@ -3220,10 +3228,12 @@ CSB.addEventListener('input',ev=>{const t=ev.target;cMark();
   else if(t.dataset.ct){const o=cBlock();if(t.value==='')delete o.text;else o.text=t.value;}
   else if(t.dataset.csk){const g=curGroup(),row=t.closest('[data-csid]');const x=g&&g.sessions.find(q=>q.id===row.dataset.csid);if(x){x[t.dataset.csk]=t.value;listRender();draw();}}
   else if(t.dataset.cok){const of=S.offers.find(q=>q.id===t.closest('[data-coid]').dataset.coid);if(of){of[t.dataset.cok]=t.value;offerRender();draw();}}
-  else if(t.dataset.r){const v=Number(t.value),k=t.dataset.r;if(k==='ba')cBlock().a=v;else{const e=cEl();if(e)e[k]=v;}}
+  else if(t.dataset.r){const v=Number(t.value),k=t.dataset.r;if(k==='ba')cBlock().a=v;else if(k==='bsz')cBlock().s=v;else{const e=cEl();if(e)e[k]=v;}}
   else return;catRefresh();save();});
 CSB.addEventListener('change',ev=>{if(ev.target.dataset.csk==='date'){const g=curGroup();if(g){sortSess(g);buildTL();renderCSheet();}}});
 function cAct(a){const L=clayer(),arr=cEls(),i=arr.findIndex(e=>e.id===CSEL);
+  if(a==='logoToggle'){S.catNoLogo=!S.catNoLogo;CSEL=null;closeCSheet();catRefresh();cRender();save();return;}
+  if(a==='logoEdit'){const g=CHITS.find(x=>x.id.endsWith(':logo'));if(!g){toast('ما فيه شعار في هذه الصفحة');return;}if(g.hidden)delete (clayer().blocks[g.id]||{}).hide;CSEL=g.id;catRefresh();cRender();openCSheet();return;}
   if(a==='undo'){cUndo();return;}if(a==='open'){openCSheet();return;}if(a==='desel'){CSEL=null;closeCSheet();catRefresh();cRender();return;}
   if(a==='delPageAsk'){__R.getElementById('cDelP').hidden=false;return;}if(a==='delPageNo'){__R.getElementById('cDelP').hidden=true;return;}
   if(a==='resetAsk'){__R.getElementById('cResetC').hidden=false;return;}if(a==='resetNo'){__R.getElementById('cResetC').hidden=true;return;}
