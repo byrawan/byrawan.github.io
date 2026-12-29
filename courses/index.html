@@ -1548,7 +1548,7 @@ function courseCard(c){
   if(c.sessions.length){
     inner+='<div id="sw_'+c.code+'" style="display:grid;gap:8px"><p class="cx-t">اختر الموعد · Choose a date</p><div class="choices">'+c.sessions.map(function(x){
       var dis=x.left===0, tag=dis?'<em class="st full">مكتمل · Full</em>':(x.left>0&&x.left<=5?'<em class="st few">'+(x.left===1?'متبقٍ مقعد واحد · One left':x.left===2?'متبقٍ مقعدان · Two left':'متبقٍ '+x.left+' مقاعد · '+x.left+' left')+'</em>':'');
-      return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+x.label+tag+(dis?'':'<em class="min-s" data-sk="'+esc(seatKey(x.key))+'" hidden></em>')+'</span></label>';
+      return '<label class="opt slot"><input type="radio" name="sess_'+c.code+'" value="'+esc(x.key)+'" data-label="'+esc(rhWhen(x))+'" data-raw="'+esc(x.label)+'"'+(dis?' disabled':'')+'><span>'+rhWhen(x)+tag+(dis?'':'<em class="min-s" data-sk="'+esc(seatKey(x.key))+'" hidden></em>')+'</span></label>';
     }).join("")+'</div></div>';
   }
   if(inner){
@@ -2167,6 +2167,19 @@ if(window.RH_FRESH){
   a.addEventListener('click',link);a.addEventListener('pointerdown',link);link();
 })();
 
+/* رابط فيه ?course= يفتح صفحة الدورة بدون إضافتها للسلة */
+(function(){
+  var q=new URLSearchParams(location.search),code=String(q.get('course')||'').trim().toUpperCase(),n=0;
+  if(!/^[A-Z]+$/.test(code))return;
+  var t=setInterval(function(){
+    if(++n>40)return clearInterval(t);
+    var w=rcWrap(code);if(!w||!w.offsetHeight)return;
+    clearInterval(t);
+    if(rcOpenCode)return;
+    rcOpen(code);
+  },300);
+})();
+
 /* ===== المحتوى العلمي للدورات (منفصل عن الحجز والأسعار والمواعيد) =====
    المفتاح: جهة الاعتماد:رمز الدورة، ويشترك فيه كل نسخ الدورة في كل المدن.
    المصدر: موقع جمعية القلب السعودية ووثائقه الرسمية فقط. تاريخ التحقق أدناه.
@@ -2404,7 +2417,8 @@ function applyCodes(list){
   document.querySelectorAll('[name="course"]').forEach(function(x){if(!x.disabled&&list.indexOf(x.value.toUpperCase())>-1) x.checked=true});
   refreshPrices();
 }
-function sessOf(code){var el=document.querySelector('[name="sess_'+code+'"]:checked');return el?{key:el.value,label:el.getAttribute("data-label")}:null}
+function rhWhen(x){var m=String(x.key||"").match(/\|(\d{4})-(\d\d)-(\d\d)\|(\d{1,2}):(\d\d)$/);if(!m)return x.label;var mon="يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split(" ")[+m[2]-1],h=+m[4];return String(x.label).split(" ")[0]+" "+(+m[3])+" "+mon+" · "+((h%12)||12)+":"+m[5]+" "+(h<12?"صباحًا":"مساءً")}
+function sessOf(code){var el=document.querySelector('[name="sess_'+code+'"]:checked');return el?{key:el.value,label:el.getAttribute("data-label"),raw:el.getAttribute("data-raw")}:null}
 function hasSessions(code){return !!document.querySelector('[name="sess_'+code+'"]')}
  
 var MONTHS = [["يناير","Jan"],["فبراير","Feb"],["مارس","Mar"],["أبريل","Apr"],["مايو","May"],["يونيو","Jun"],["يوليو","Jul"],["أغسطس","Aug"],["سبتمبر","Sep"],["أكتوبر","Oct"],["نوفمبر","Nov"],["ديسمبر","Dec"]];
@@ -3008,7 +3022,7 @@ function submitItem(k){
     originalPrice:it.other?"":it.orig, promoCode:it.promo||"", promoDiscount:it.pOff||"",
     shaFee:it.sha||"", transfer:it.other?"":it.transfer,
     shaPaid:it.sha?"تم السداد":"", participantId:it.sha?ORDER.pid:"", shaEmail:it.sha?ORDER.pemail:"",
-    sessionKey:it.sess?it.sess.key:"", sessionLabel:it.sess?it.code+" "+it.sess.label:"",
+    sessionKey:it.sess?it.sess.key:"", sessionLabel:it.sess?it.code+" "+(it.sess.raw||it.sess.label):"",
     receipt:f.rc||null, shaReceipt:f.sha||null,
     printCard:it.sha?(it.print?"نعم":"لا"):"", printFee:it.print||"",
     printPopup:it.sha?(it.print?"أرغب":"لا أرغب"):"", printDesign:it.sha&&ORDER.print?ORDER.print.design:""
@@ -3368,6 +3382,7 @@ input,select,textarea{font-size:16px}
       answer=answer.replace(/^أهلاً\s+/,'Hello ').replace(/^مرحباً\s+/,'Hello ');
       Array.from(dictionary.entries()).sort(function(a,b){return b[0].length-a[0].length}).forEach(function(pair){if(pair[0].length>=3&&answer.indexOf(pair[0])>=0)answer=answer.split(pair[0]).join(pair[1])});
       Object.keys(weekdays).forEach(function(day){answer=answer.split(day).join(weekdays[day])});
+      if(/\d:\d\d (صباحًا|مساءً)/.test(answer)){"يناير:January فبراير:February مارس:March أبريل:April مايو:May يونيو:June يوليو:July أغسطس:August سبتمبر:September أكتوبر:October نوفمبر:November ديسمبر:December صباحًا:AM مساءً:PM".split(" ").forEach(function(p){var q=p.split(":");answer=answer.split(q[0]).join(q[1])})}
      }
     }
    }

@@ -48,9 +48,11 @@ h1{font-family:var(--display);font-weight:700;font-size:26px;margin:2px 0 0}
 .in{animation:in .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.in{animation:none}}
+.x{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hair);background:rgba(4,39,31,.85);color:var(--gold-l);font-size:20px;line-height:1;z-index:5}
 </style>
 </head>
 <body>
+<a class="x" id="x" href="/courses/" aria-label="إغلاق">✕</a>
 <main class="wrap in">
   <img class="logo" src="/rh-logo-green.svg" alt="Rawan Hub">
   <div class="ph"><img src="/pf-portrait.webp" alt="روان السفياني" width="112" height="112"></div>
@@ -78,6 +80,8 @@ h1{font-family:var(--display);font-weight:700;font-size:26px;margin:2px 0 0}
 </main>
 <div class="toast" id="toast"></div>
 <script>
+// إغلاق: يرجّع للصفحة اللي جيتي منها، وإلا يفتح صفحة التسجيل
+document.getElementById('x').addEventListener('click',function(e){if(document.referrer.indexOf(location.origin+'/')===0&&history.length>1){e.preventDefault();history.back()}});
 document.getElementById('save').addEventListener('click',function(){
   var v=['BEGIN:VCARD','VERSION:3.0','N:Alsufyani;Rawan;;;','FN:روان السفياني | Rawan Alsufyani','ORG:Rawan Hub','TITLE:تطوير الأعمال والشراكات الصحية · إدارة البرامج التدريبية','TEL;TYPE=CELL:+966568587031','EMAIL;TYPE=INTERNET:byrawan.co@gmail.com','URL:https://byrawan.github.io/','URL:https://www.linkedin.com/in/ralsufyani/','ADR;TYPE=WORK:;;;جدة;;;المملكة العربية السعودية','END:VCARD'].join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'text/vcard;charset=utf-8'}));a.download='Rawan-Alsufyani.vcf';document.body.appendChild(a);a.click();
