@@ -1150,6 +1150,7 @@ html body .course.rc .nm b .cc.rc-full-name{font:800 1.3rem/1.45 Alexandria,"IBM
 .rcb-nav{display:flex;gap:6px}.rcb-nav button{direction:ltr;width:40px;height:40px;border:1px solid #CFE2D7;border-radius:50%;background:#fff;color:#123D30;font-size:20px;line-height:1;cursor:pointer}
 .rcb-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}.rcb-track::-webkit-scrollbar{display:none}
 .rcb-track>.rcb{flex:0 0 min(240px,78%);scroll-snap-align:start}
+.rc-sec.rcb-drift{min-width:0}.rcb-drift>header{display:flex;align-items:center;justify-content:space-between;gap:8px}.rcb-drift .rcb-track{scroll-snap-type:none}
 @media(max-width:560px){.rc-grid>.rcb{padding:14px 10px 10px}.rc-grid>.rcb h4{font-size:18px}.rc-grid>.rcb .rcb-p b{font-size:21px}}
 /* الجوال: دورتان في كل سطر */
 @media(max-width:560px){
@@ -1791,11 +1792,45 @@ function rcbState(d){
   b.setAttribute('data-s',String(on));d.classList.toggle('on',on);b.innerHTML=on?rcB('− إزالة الباقة','− Remove bundle'):rcB('أضف الباقة','Add bundle');
 }
 function rcbSync(){document.querySelectorAll('.rcb').forEach(rcbState)}
-function rcbSection(){
+function rcbSection(strip){
   var cards=RC_PACKS.map(rcbCard).filter(Boolean);if(!cards.length)return null;
   var sec=document.createElement('section');sec.className='rc-sec';sec.dataset.sec='pack';
   sec.innerHTML='<header><h3>'+rcB(RCB_SEC[1],RCB_SEC[2])+'</h3></header><div class="rc-grid"></div><p class="rcb-note" data-l10n-preserve>'+rcB('خصم الباقات يُحسب مرة واحدة لكل طلب، ولا يُجمع مع كود الخصم.','The bundle discount applies once per order and does not combine with a discount code.')+'</p>';
-  cards.forEach(function(c){sec.querySelector('.rc-grid').appendChild(c)});return sec;
+  var g=sec.querySelector('.rc-grid');
+  if(strip){sec.classList.add('rcb-drift');g.className='rcb-track';sec.querySelector('header').insertAdjacentHTML('beforeend','<div class="rcb-nav" data-l10n-preserve><button type="button" data-d="-1" aria-label="السابق · Previous">'+(rcEn()?'‹':'›')+'</button><button type="button" data-d="1" aria-label="التالي · Next">'+(rcEn()?'›':'‹')+'</button></div>')}
+  cards.forEach(function(c){g.appendChild(c)});if(strip)rcbDrift(sec,g);return sec;
+}
+/* شريط الباقات أسفل القائمة: حركة بطيئة ذهابًا وإيابًا، تتوقف عند اللمس أو المؤشر أو التركيز وتكمل بعدها */
+/* إضافة باقة تغيّر طول الصفحة: يبقى الشريط أمام المتدرب في نفس موضعه */
+function rcbStay(d){
+  var y=d.getBoundingClientRect().top;
+  function fix(){var n=document.querySelector('.rcb-drift .rcb');if(!n||rcOpenCode||rcAhaCode)return;var g=n.getBoundingClientRect().top-y;if(Math.abs(g)>1)window.scrollBy({top:g,behavior:'instant'})}
+  setTimeout(fix,0);requestAnimationFrame(fix);[30,80,160].forEach(function(t){setTimeout(fix,t)});
+}
+var rcbDriftAt=0;   /* إضافة باقة تعيد رسم القائمة: الشريط يرجع لنفس مكانه */
+function rcbDrift(sec,t){
+  var pos=0,dir=1,hold=0,over=false,last=0,seen=false;
+  function rest(ms){hold=Math.max(hold,performance.now()+ms)}
+  function sign(){return getComputedStyle(t).direction==='rtl'?-1:1}
+  sec.querySelectorAll('.rcb-nav button').forEach(function(b){b.onclick=function(){
+    var max=t.scrollWidth-t.clientWidth,x=Math.abs(t.scrollLeft),d=+b.dataset.d,to=x+d*(t.firstElementChild.offsetWidth+12);
+    if(d>0&&x>=max-4)to=0;if(d<0&&x<=4)to=max;
+    rest(6000);t.scrollTo({left:sign()*Math.max(0,Math.min(max,to)),behavior:'smooth'});
+  }});
+  if(rcbDriftAt)rest(5000);
+  requestAnimationFrame(function(){if(rcbDriftAt)t.scrollLeft=sign()*rcbDriftAt;t.addEventListener('scroll',function(){if(sec.isConnected)rcbDriftAt=Math.abs(t.scrollLeft)},{passive:true})});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  t.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')over=true});
+  t.addEventListener('pointerleave',function(){over=false});
+  ['pointerdown','touchstart','touchmove','touchend','wheel','click'].forEach(function(n){t.addEventListener(n,function(){rest(5000)},{passive:true})});
+  new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting}).observe(t);
+  requestAnimationFrame(function step(now){
+    if(last&&!sec.isConnected)return;
+    var dt=last?Math.min(50,now-last):0,max=t.scrollWidth-t.clientWidth;last=now;
+    if(!seen||over||now<hold||max<=0||document.getElementById('rcbInfo')||t.querySelector('.rcb-c')||t.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))pos=Math.abs(t.scrollLeft);
+    else{pos+=dir*dt*.022;if(pos>=max){pos=max;dir=-1;rest(1500)}else if(pos<=0){pos=0;dir=1;rest(1500)}t.scrollLeft=sign()*pos}
+    requestAnimationFrame(step);
+  });
 }
 function rcbAdd(p,city){
   p.codes.forEach(function(k){rcCityOf[k]=city});rcSaveCities();setCity($('city').value);
@@ -1807,6 +1842,7 @@ window.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
   var d=b.closest('.rcb'),p=RC_PACKS[d.dataset.p],old=d.querySelector('.rcb-c');
   if(b.dataset.info){rcbInfo(b);return}
+  if(d.closest('.rcb-drift'))rcbStay(d);
   if(b.dataset.city){rcbAdd(p,b.dataset.city);if(old){old.remove();rcbSync()}return}
   if(rcbOn(p)){p.codes.forEach(function(k){rcbW(k).querySelector('[name="course"]').click()});if(rcOpenCode)rcPagePaint();rcbSync();rcLater();return}
   var cities=rcbCities(p);if(cities.length===1){rcbAdd(p,cities[0]);return}
@@ -1899,9 +1935,9 @@ function rcShow(view){
   body.textContent='';
   /* «جميع الدورات»: كل الدورات مفتوحة، والأكثر طلبًا أولًا (لا تتكرر في قسم جهتها) */
   var top=view==='all'?RC_TOP.map(function(code){return rcWraps.filter(function(x){return x.c.code===code&&!x.c.soon})[0]}).filter(Boolean):[];
-  (top.length?[['top','الأكثر طلبًا','Most requested']]:[]).concat([RCB_SEC],RC_SECS).forEach(function(s){
+  (top.length?[['top','الأكثر طلبًا','Most requested']]:[]).concat(RC_SECS,[RCB_SEC]).forEach(function(s){
     if(view!=='all'&&view!==s[0])return;
-    if(s[0]==='pack'){var ps=rcbSection();if(ps)body.appendChild(ps);return}
+    if(s[0]==='pack'){var ps=rcbSection(view==='all');if(ps)body.appendChild(ps);return}
     var list=s[0]==='top'?top:s[0]==='aha'?rcAhaList():rcWraps.filter(function(x){return rcIn(x.c,s[0])&&top.indexOf(x)<0}); if(!list.length)return;
     var sec=document.createElement('section');sec.className='rc-sec';sec.dataset.sec=s[0];
     sec.innerHTML='<header><h3>'+rcB(s[1],s[2])+'</h3></header>';
