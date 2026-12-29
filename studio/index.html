@@ -24,7 +24,7 @@ html[dir=ltr] .rhr-strip.loop .rhr-track{animation-name:rhrML}
 .rhr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rhr-q{font-weight:700;font-size:15px}
 .rhr-pick{display:inline-flex;gap:2px}
-.rhr-pick button{border:0;background:none;font-size:30px;line-height:1;color:#e6dfd2;cursor:pointer;padding:0 2px;transition:transform .15s}
+.rhr-pick button{border:0;background:none;font-size:32px;line-height:1;width:44px;height:44px;color:#e6dfd2;cursor:pointer;padding:0;transition:transform .15s}
 .rhr-pick button.on{color:#f2a72e}.rhr-pick button:active{transform:scale(1.15)}
 .rhr-more{display:grid;gap:8px}
 .rhr-more textarea,.rhr-more input{font:inherit;font-size:15px;border:1px solid #ece6db;border-radius:10px;padding:10px 12px;background:#fcfbf8;width:100%;box-sizing:border-box;color:inherit}
@@ -38,7 +38,7 @@ html[dir=ltr] .rhr-strip.loop .rhr-track{animation-name:rhrML}
 <style>#pg-ld{position:fixed;inset:0;z-index:2147480000;background:#fbf7f1;display:grid;place-items:center;opacity:0;animation:pgIn .25s .2s forwards}#pg-ld img{width:120px;height:auto;animation:pgPulse 1.3s ease-in-out infinite}#pg-ld.out{opacity:0!important;animation:none;transition:opacity .45s;pointer-events:none}@keyframes pgIn{to{opacity:1}}@keyframes pgPulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.04);opacity:1}}@media (prefers-reduced-motion:reduce){#pg-ld img{animation:none}}</style>
 <div id="pg-ld" aria-hidden="true"><img src="/studio/img/image-05.webp" alt=""></div>
 <script>(function(){var d=document.getElementById("pg-ld");function done(){if(!d||d.className)return;d.className="out";setTimeout(function(){d&&d.parentNode&&d.parentNode.removeChild(d)},500)}if(document.readyState==="complete")done();else addEventListener("load",done);setTimeout(done,3500)})();</script>
-<title>استوديو روان | Rawan Hub</title>
+<title>استوديو روان | تعلّم الإنعاش والإسعافات الأولية | Rawan Hub</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="استوديو روان: دورات الإنعاش والإسعافات الأولية بأسلوب عملي وتقنيات تدريب حديثة.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="استوديو روان | Rawan Hub">
@@ -531,7 +531,7 @@ details.q p{padding-bottom:16px;color:var(--muted);font-size:15px}
 .flip .back .call{margin-top:auto;font-size:13px;color:#C9D4C7}
 .flip.on .front{transform:rotateY(180deg)}
 .flip.on .back{transform:rotateY(360deg)}
-.emerg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.emerg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .emerg div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
 .emerg b{display:block;font-family:var(--latin);font-size:28px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
 .emerg span{font-size:13px;color:var(--muted);font-weight:700}
@@ -1072,8 +1072,7 @@ html,body{overflow-x:clip}
   </div>
   <div class="emerg">
     <div><b>997</b><span data-t="e1">الإسعاف</span></div>
-    <div><b>998</b><span data-t="e2">الدفاع المدني</span></div>
-    <div><b>999</b><span data-t="e3">الشرطة</span></div>
+    <div><b>911</b><span data-t="e2">الطوارئ الموحد</span></div>
   </div>
   <div class="ltabs" id="ltabs" role="tablist">
     <button type="button" data-lt="rhythm" aria-selected="true" data-t="ltR">الإيقاع</button>
@@ -1218,6 +1217,7 @@ html,body{overflow-x:clip}
   </div>
   <p data-t="foot">المحتوى في هذا الموقع توعوي وتعليمي، ولا يغني عن الاستشارة الطبية أو الاتصال بالطوارئ.</p>
   <p class="rights"><span class="lat">©</span> <span id="yr" class="lat"></span> <span data-t="rights">Rawan Hub · روان السفياني. جميع الحقوق محفوظة. يُمنع نسخ أو إعادة استخدام المحتوى أو التصاميم أو شخصية «روان المدربة» بأي شكل بدون إذن كتابي.</span></p>
+  <p class="rights"><a href="/privacy/" style="color:inherit" data-t="priv">سياسة الخصوصية</a></p>
 </footer>
 </main>
 
@@ -1249,6 +1249,7 @@ const T = {
   w1:["أي دورة تبغى؟","Which course?"], w2:["وين ولمين؟","Where and for whom?"], w3:["بياناتك","Your details"], w4:["راجع رسالتك وأرسلها","Review and send"], back:["رجوع","Back"], next:["التالي","Next"],
   vShareH:["شاركني رأيك","Share your review"],
   vCount:["تقييم","reviews"], vShare:["شارك رأيك","Share your review"], vFirstT:["كن أول من يقيّم","Be the first to review"], vFirstP:["حضرت دورة معي؟ تقييمك يساعد غيرك يختار.","Took a course with me? Your review helps others choose."],
+  priv:["سياسة الخصوصية","Privacy Policy"],
   rights:["Rawan Hub · روان السفياني. جميع الحقوق محفوظة. يُمنع نسخ أو إعادة استخدام المحتوى أو التصاميم أو شخصية «روان المدربة» بأي شكل بدون إذن كتابي.","Rawan Hub · Rawan Alsufyani. All rights reserved. The content, designs and the \"Rawan the Trainer\" character may not be copied or reused in any form without written permission."],
   footFollow:["تابعني وتواصل معي","Follow and contact me"], footWa:["واتساب واتصال","WhatsApp and calls"], footSoc:["تيك توك وإكس","TikTok and X"], footMail:["الإيميل","Email"],
   voiceB:["اسمع روان","Hear from Rawan"],
@@ -1308,7 +1309,7 @@ const T = {
   wEy:["وش أسوي لو…؟","What do I do if…?"], wH:["اضغط على البطاقة وتنقلب لك الخطوات","Tap a card to flip it and see the steps"],
   wNote:["خطوات توعوية مختصرة ولا تغني عن الدورة أو الاتصال بالإسعاف.","Short awareness steps. They don't replace a course or calling an ambulance."],
   tapFlip:["اضغط للخطوات","Tap for steps"],
-  e1:["الإسعاف","Ambulance"], e2:["الدفاع المدني","Civil Defense"], e3:["الشرطة","Police"],
+  e1:["الإسعاف","Ambulance"], e2:["الطوارئ الموحد","Unified emergency"],
   sEy:["على حساباتي","On my accounts"], sH:["محتوى جديد باستمرار","Fresh content regularly"],
   s1t:["من القاعة","From the classroom"], s1p:["مواقف حقيقية من الدورات ووش نتعلم منها","Real moments from courses and what they teach"],
   s2t:["خرافة أو حقيقة","Myth or fact"], s2p:["نصحح المعلومات الشائعة الغلط","Correcting common misconceptions"],
@@ -1366,7 +1367,7 @@ const FLIPS = [
   {img:"img/image-27.webp", w:564,h:860, t:["اختناق","Choking"], steps:[
     ["إذا يقدر يكح بقوة، خله يكح","If they can cough forcefully, let them cough"],
     ["إذا ما يقدر يتكلم أو يتنفس، اطلب ٩٩٧","If they can't speak or breathe, call 997"],
-    ["سوّ دفعات بطنية لين يطلع الجسم أو يفقد الوعي","Give abdominal thrusts until the object comes out or they become unresponsive"],
+    ["٥ ضربات بين لوحي الكتف، ثم ٥ دفعات بطنية، وكرّرها لين يطلع الجسم أو يفقد الوعي","Give 5 back blows, then 5 abdominal thrusts. Repeat until the object comes out or they become unresponsive"],
     ["إذا فقد الوعي، ابدأ الإنعاش","If they become unresponsive, start CPR"]],
     note:["للرضع والحوامل الطريقة تختلف، تتعلمها في الدورة","Infants and pregnant women need a different technique, taught in the course"]},
   {img:"img/image-28.webp", w:876,h:748, t:["إغماء أو فقدان وعي","Fainting or unresponsive"], steps:[
@@ -1639,7 +1640,7 @@ const CHAL = [
   {q:["وصل جهاز AED (الصادم الكهربائي). وش تسوي؟","An AED (defibrillator) arrives. What do you do?"],
    a:[["تشغّله وتتبع تعليماته الصوتية","Turn it on and follow its voice prompts"],["ما تستخدمه إلا إذا وصل طبيب","Don't use it unless a doctor arrives"],["توقف الإنعاش وتنتظر وصول الإسعاف","Stop CPR and wait for the ambulance"]]},
   {q:["طفل عمره 5 سنوات يختنق، وما يقدر يتكلم ولا يكح. وش تسوي؟","A 5-year-old is choking and can't speak or cough. What do you do?"],
-   a:[["ضغطات على البطن من الخلف (مناورة هايمليك)","Abdominal thrusts from behind (Heimlich maneuver)"],["تعطيه ماي يشربه","Give them water to drink"],["تدخل إصبعك في فمه تدور على الشي","Sweep your finger blindly in their mouth"]]}
+   a:[["٥ ضربات على الظهر ثم ٥ دفعات بطنية بالتناوب","5 back blows then 5 abdominal thrusts, alternating"],["تعطيه ماي يشربه","Give them water to drink"],["تدخل إصبعك في فمه تدور على الشي","Sweep your finger blindly in their mouth"]]}
 ];
 const CH = {i:-1, score:0, left:60, timer:0, picks:[], order:[]};
 function chStop(){ clearInterval(CH.timer); CH.timer = 0; }
@@ -1972,8 +1973,8 @@ document.fonts && document.fonts.ready.then(() => moveSpike(false));
     {code:"PALS",ar:"دعم الحياة المتقدم للأطفال",en:"Pediatric Advanced Life Support",hd:1,pose:"thumbs",who:["للعاملين في طوارئ ورعاية الأطفال. التقييم والإنعاش المتقدم للرضع والأطفال.","For pediatric emergency and care staff. Assessment and advanced resuscitation of infants and children."],pr:{sha:[700,820],aha:[900,900]}},
     {code:"NRP",ar:"برنامج إنعاش حديثي الولادة",en:"Neonatal Resuscitation Program",hd:1,pose:"tablet",who:["للعاملين في غرف الولادة وعناية المواليد. إنعاش المولود في الدقائق الأولى بعد الولادة.","For delivery room and newborn care staff. Resuscitating newborns in the first minutes after birth."],pr:{sha:[650,770]}},
     {code:"HSFA",ar:"الإسعافات الأولية وإنعاش القلب",en:"Heartsaver First Aid",hd:1,pose:"wave",who:["لعامة الناس والمعلمين والموظفين. التصرف الصحيح مع الاختناق والنزيف والحروق والإغماء، والإنعاش.","For the public, teachers and staff. Handling choking, bleeding, burns and fainting, plus CPR."],pr:{sha:[290,400]}},
-    {code:"ATLS",ar:"دعم الحياة المتقدم للإصابات",en:"Advanced Trauma Life Support",pose:"clip",who:["للأطباء في الطوارئ والجراحة. التقييم والتعامل الأولي المنظم مع المصابين.","For emergency and surgical physicians. Structured initial assessment and management of trauma patients."],pr:{sha:[1200,1400]}},
-    {code:"ALSO",ar:"دعم الحياة المتقدم في التوليد",en:"Advanced Life Support in Obstetrics",pose:"present",who:["لأطباء وتمريض النساء والولادة. التعامل مع طوارئ الحمل والولادة.","For obstetric physicians and nurses. Managing pregnancy and delivery emergencies."],pr:{sha:[1200,1400]}},
+    {code:"STLS",ar:"دعم الحياة للإصابات",en:"Saudi Trauma Life Support",pose:"clip",who:["للأطباء في الطوارئ والجراحة. التقييم والتعامل الأولي المنظم مع المصابين.","For emergency and surgical physicians. Structured initial assessment and management of trauma patients."],pr:{sha:[1200,1400]}},
+    {code:"SALSO",ar:"دعم الحياة المتقدم في التوليد",en:"Saudi Advanced Life Support in Obstetrics",pose:"present",who:["لأطباء وتمريض النساء والولادة. التعامل مع طوارئ الحمل والولادة.","For obstetric physicians and nurses. Managing pregnancy and delivery emergencies."],pr:{sha:[1200,1400]}},
     {code:"PHTLS",ar:"دعم الحياة للإصابات قبل المستشفى",en:"Prehospital Trauma Life Support",pose:"thumbs",who:["للمسعفين والعاملين قبل المستشفى. تقييم المصابين وعلاجهم في الميدان.","For paramedics and prehospital staff. Assessing and treating trauma patients in the field."],pr:{naemt:[1200,1330]}},
     {code:"BOSS",ar:"مهارات الجراحة الأساسية",en:"Basic Operative Surgical Skills",pose:"tablet",who:["لأطباء الامتياز والمقيمين. الخياطة والعُقد والتعامل الآمن مع الأنسجة والأدوات.","For interns and residents. Suturing, knots and safe handling of tissue and instruments."],pr:{scfhs:[1200,1400]}},
     {code:"ECG",ar:"تخطيط القلب الكهربائي",en:"Electrocardiogram",pose:"clip",who:["للممارسين الصحيين. قراءة تخطيط القلب والتعرف على الاضطرابات الشائعة.","For healthcare providers. Reading ECGs and recognising common abnormalities."],pr:{att:[350,420]}},

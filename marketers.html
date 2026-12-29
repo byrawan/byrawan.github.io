@@ -130,7 +130,7 @@ html[dir=ltr] .hero-art img{transform:scaleX(-1)}
 .lock{display:inline-flex;align-items:center;gap:5px;color:#8a958c;font-size:.8rem}.lock svg{width:14px;height:14px}
 .min{color:#9a6a2f;font-weight:700}
 .mp{position:relative;display:block;margin-top:6px}
-.partner{margin:18px 0}
+.partner{margin:18px 0}.wrap>*,.partner>*,.pt-login>*,.hw-list>*{min-width:0}.pt-login input,.pt-forgot input{width:100%;box-sizing:border-box}
 .pt-box,.pt-card{border:1px solid var(--line2);border-radius:18px;background:#fbfcfa;padding:20px}
 .pt-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.pt-head .ic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--green);color:#F4D7A3}.pt-head .ic svg{width:22px;height:22px}
 .pt-head h2{font:700 1.15rem var(--display);color:var(--green);margin:0}.pt-head p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
@@ -454,6 +454,7 @@ html[lang=en] .hw-n{font-family:"Montserrat",sans-serif}
 <a role="listitem" href="tel:+966568587031" aria-label="اتصال 0568587031" title="اتصال"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
 </div>
 <span class="copy">© <span dir="ltr">2026</span> روان السفياني. جميع الحقوق محفوظة.</span>
+<a href="/privacy/" style="color:inherit;font-size:.85rem">سياسة الخصوصية</a>
 </div></footer>
 <script>
 const CONFIG = {
@@ -571,6 +572,7 @@ const labels = new Map(Object.entries({
  "إرسال الطلب":"Submit application","تم استلام الطلب":"Application received",
  "سيتم مراجعة الطلب، وعند اعتماده يصل إلى بريدك الإلكتروني الرابط الخاص بك ورابط قروب الشركاء.":"We’ll review your application, then email your personal link and group invitation once it’s approved.",
  "نسخ البيانات":"Copy details","قروب الشركاء":"Affiliates group","يُرجى الانضمام لمتابعة التحديثات والعروض":"Join for updates and offers.","انضمام":"Join",
+ "سياسة الخصوصية":"Privacy Policy",
  "روان السفياني. جميع الحقوق محفوظة.":"Rawan Alsufyani. All rights reserved.",
  "يُرجى إدخال الاسم الكامل.":"Please enter your full name.",
  "يُرجى إدخال بريد إلكتروني صحيح.":"Please enter a valid email address.",
@@ -708,7 +710,9 @@ function whole(value) {
  return Number.isSafeInteger(n)&&n>=0?n:0;
 }
 const keyOf=c=>c[0]+"|"+c[2];
-const nameOf=c=>localized(c[1],ENGLISH[c[0]]||c[1]);
+const SAUDI={ATLS:["STLS","دعم الحياة للإصابات","Saudi Trauma Life Support"],ALSO:["SALSO","دعم الحياة المتقدم في التوليد","Saudi Advanced Life Support in Obstetrics"]};   // الاسم المعروض فقط؛ الرمز الداخلي كما في الشيت
+const codeOf=c=>c[0]==="ATLS-SCFHS"?"ATLS":SAUDI[c[0]]&&c[2]==="sha"?SAUDI[c[0]][0]:c[0];
+const nameOf=c=>SAUDI[c[0]]&&c[2]==="sha"?localized(SAUDI[c[0]][1],SAUDI[c[0]][2]):localized(c[1],ENGLISH[c[0]]||c[1]);
 const SEL=new Set();
 const SALE={};          // سعر البيع لكل دورة (للشريك المعتمد فقط)
 let LIVE=false;
@@ -765,7 +769,7 @@ function renderCourses() {
    if(disc!=null) price+='<span class="mp" data-mp="'+k+'"><button type="button" class="minbtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'+localized("أقل سعر ممكن","Lowest possible price")+'</button></span>';
    const fee=assocFee(c), commCell=disc==null?later:'<b class="comm">'+sar(Math.max(0,(paid-fee)/(1+CONFIG.vat))*rateFor(c[0],1,0))+'</b><small class="comm-d">'+(fee?localized("على "+number(paid)+" − رسوم الجمعية "+number(fee),"on "+number(paid)+" − association fee "+number(fee)):localized("على "+number(paid)+" ر.س","on SAR "+number(paid)))+'</small>';
    return '<tr class="pick-row'+(on?' on':'')+'" data-k="'+k+'"><td class="pick-col"><input type="checkbox" class="pick" id="'+id+'" data-k="'+k+'"'+(on?' checked':'')+(disc==null?' disabled':'')+'></td>'
-    +'<th scope="row"><label for="'+id+'"><bdi class="code">'+c[0]+'</bdi>'+nameOf(c)+'</label></th>'
+    +'<th scope="row"><label for="'+id+'"><bdi class="code">'+codeOf(c)+'</bdi>'+nameOf(c)+'</label></th>'
     +'<td data-h="'+hP+'">'+price+'</td><td data-h="'+hM+'" class="comm-c">'+commCell+'</td></tr>';
   }).join("");
  }).join("");
@@ -773,7 +777,7 @@ function renderCourses() {
 }
 function courseOptions(selected,placeholder){
  return (placeholder?'<option value="">'+placeholder+'</option>':'')+COURSES.filter(c=>c[3]!=null).map(c=>{ const k=keyOf(c);
-  return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+c[0]+' · '+nameOf(c)+(c[2]==="aha"?localized(" (الأمريكية)"," (AHA)"):"")+'</option>'; }).join("");
+  return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+codeOf(c)+' · '+nameOf(c)+(c[2]==="aha"?localized(" (الأمريكية)"," (AHA)"):"")+'</option>'; }).join("");
 }
 function addCourse(k,replace){
  const code=k.split("|")[0];
@@ -825,7 +829,7 @@ function calculate(keepLines) {
  });
  const total=per*count;
  $("total").textContent=sar(total);
- $("breakdown").innerHTML=parts.map(p=>line('<bdi class="code">'+p.l.c[0]+'</bdi>'+localized("عمولة ","commission ")+number(p.rate*100)+localized("٪","%"),sar(p.c))).join("")
+ $("breakdown").innerHTML=parts.map(p=>line('<bdi class="code">'+codeOf(p.l.c)+'</bdi>'+localized("عمولة ","commission ")+number(p.rate*100)+localized("٪","%"),sar(p.c))).join("")
   +((()=>{ const autoC=lines.reduce((s,l)=>s+Math.max(0,(l.withCode-assocFee(l.c))/(1+CONFIG.vat))*rateFor(l.c[0],count,0),0); return per<autoC-0.004?line(localized("⚠ انخفاض العمولة بسبب سعر البيع المخفّض","⚠ Commission reduced by the lower selling price"),"− "+sar(autoC-per),"warn-l"):""; })())
   +line(localized("عمولة المتدرّب الواحد","Commission per trainee"),sar(per))
   +(count>1?line(localized("× عدد المتدرّبين","× trainees"),number(count)):"");
@@ -893,7 +897,7 @@ function ptTerms(r){ return '<div class="pt-ar">'+r.terms+'</div>'+(r.termsEn?'<
 function ptRefresh(){ if(!PT_LAST) return; if(PT_LAST.state!=="active") return ptRender(PT_LAST); ptShow(ptCard(PT_LAST)); }
 function ptCard(r){
  return '<div class="pt-card pt-active"><p class="pt-hi">'+localized("أهلًا ","Hi ")+'<b>'+ptEsc(r.name)+'</b></p><div class="pt-ids"><div><small>'+localized("كودك","Your code")+'</small><b dir="ltr">'+ptEsc(r.code)+'</b></div><div><small>'+localized("رابطك","Your link")+'</small><b dir="ltr" class="pt-lnk">'+ptEsc(r.link)+'</b><button type="button" class="pt-copy" data-copy="'+ptEsc(r.link)+'">'+localized("نسخ","Copy")+'</button></div></div>'
-  +'<a class="btn pt-lib" href="https://byrawan.github.io/library/#p-'+String(r.code||'').toLowerCase().replace(/[^a-z0-9-]/g,'')+'" target="_blank" rel="noopener">📚 <b>'+localized("مكتبة المحتوى","Content library")+'</b></a>'
+  +'<a class="btn pt-lib" href="https://byrawan.github.io/library/" target="_blank" rel="noopener">📚 <b>'+localized("مكتبة المحتوى","Content library")+'</b></a>'
    +'<a class="btn pt-grp" href="'+ptEsc(r.group)+'" target="_blank" rel="noopener">'+localized("قروب الشركاء على واتساب","Partners WhatsApp group")+'</a>'
   +'<details class="pt-tdet"><summary>'+localized("طريقة العمل والعمولة","Program terms & commission")+'</summary><div class="pt-tx">'+ptTerms(r)+'</div></details>'+ptOut()+'</div>';
 }function ptRender(r){
@@ -940,7 +944,7 @@ function mpBody(k){
  if(!MINS) return '<b class="mp-t">'+localized("للشركاء المعتمدين فقط","Approved partners only")+'</b><p class="mp-s">'+localized("افتحها مباشرة من رابطك الخاص اللي وصلك على البريد (مرة وحدة ويتذكرك الجهاز)، أو أدخل كودك وبريدك المسجّل:","Open it directly from the private link in your email (once, and this device remembers you), or enter your code and registered email:")+'</p>'
   +'<form class="mp-f"><input name="code" autocomplete="off" placeholder="'+localized("كود الشريك","Partner code")+'" aria-label="'+localized("كود الشريك","Partner code")+'"><input name="email" type="email" autocomplete="email" placeholder="'+localized("البريد المسجّل","Registered email")+'" aria-label="'+localized("البريد المسجّل","Registered email")+'"><button type="submit">'+localized("عرض","Show")+'</button></form><p class="mp-err" hidden></p>'+note;
  const m=MINS[c[0].toUpperCase()+"|"+c[2]], fl=m&&m.floor!=null?m.floor:c[3], fee=assocFee(c), comm=p=>sar(Math.max(0,(p-fee)/(1+CONFIG.vat))*rateFor(c[0],1,0));
- let h='<b class="mp-t"><bdi class="code">'+c[0]+'</bdi>'+localized("أقل سعر ممكن","Lowest possible price")+'</b><div class="mp-n">'+sar(fl,0)+'</div>';
+ let h='<b class="mp-t"><bdi class="code">'+codeOf(c)+'</bdi>'+localized("أقل سعر ممكن","Lowest possible price")+'</b><div class="mp-n">'+sar(fl,0)+'</div>';
  if(m&&m.group!=null) h+='<p class="mp-s">'+(m.groupMin!=null?localized("سعر المجموعات ("+number(m.groupMin)+(m.groupMin<=10?" متدربين":" متدربًا")+" فأكثر): ","Group price ("+number(m.groupMin)+"+ trainees): "):localized("سعر المجموعات: ","Group price: "))+'<b>'+sar(m.group,0)+'</b></p>';
  const cv=p=>Math.max(0,(p-fee)/(1+CONFIG.vat))*rateFor(c[0],1,0), drop=cv(c[3])-cv(fl);
  h+='<dl class="mp-c"><div><dt>'+localized("عمولتك عند سعر البوستر ","Your commission at offer price ")+sar(c[3],0)+'</dt><dd>'+comm(c[3])+'</dd></div><div><dt>'+localized("عمولتك عند أقل سعر ","Your commission at lowest price ")+sar(fl,0)+'</dt><dd>'+comm(fl)+'</dd></div></dl>';
