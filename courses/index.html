@@ -875,6 +875,7 @@ html[data-site-lang=en] body #rcBag.onpage{left:auto;right:max(14px,calc((100% -
 #rcBag[hidden],#rcSheet[hidden]{display:none!important}#rcBag svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6}
 #rcBag b{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;line-height:18px;padding:0 3px;border-radius:99px;background:#BD5C40;color:#fff;font-size:.7rem}
 #rcBag b[hidden]{display:none}
+.rc-after{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.rc-after>*{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid #2f3b33}.rc-anew{background:#2f3b33;color:#fff}.rc-aedit{background:#fff;color:#2f3b33}
 .rc-panel .rc-off{display:flex;justify-content:space-between;margin:10px 0 0;font-size:13px;color:#2f7d54}.rc-panel .rc-off+.rc-off{margin-top:4px}
 html body #courses .course.rc.course :is(.rc-type,.rc-type *,.rc-by,.rc-by *,.hdf,.hdf *,.price small,.price small *){font-size:12px!important}
 /* أزرار السلة بلون أهدى، وشريط صفحة الدورة عريض */
@@ -2150,6 +2151,21 @@ if(window.RH_FRESH){
     $('courses').before(p);
   });
 }
+
+/* بعد إتمام الطلب: تسجيل جديد أو طلب تعديل (واتساب برقم الطلب) */
+(function(){
+  var done=document.getElementById('done');if(!done)return;
+  var box=document.createElement('div');box.className='rc-after';
+  box.innerHTML='<button type="button" class="rc-anew">'+rcB('تسجيل جديد','New registration')+'</button><a class="rc-aedit" target="_blank" rel="noopener">'+rcB('تعديل الطلب','Edit my order')+'</a>';
+  done.insertBefore(box,done.querySelector('.rh-ref'));
+  box.querySelector('.rc-anew').onclick=function(){location.reload()};
+  var a=box.querySelector('.rc-aedit');
+  function link(){
+    var n=((done.querySelector('.hint b')||{}).textContent||'').replace(/\D/g,'').replace(/^0/,'966');
+    a.href='https://wa.me/'+n+'?text='+encodeURIComponent('السلام عليكم، أرغب بتعديل طلب التسجيل رقم '+document.getElementById('refno').textContent);
+  }
+  a.addEventListener('click',link);a.addEventListener('pointerdown',link);link();
+})();
 
 /* ===== المحتوى العلمي للدورات (منفصل عن الحجز والأسعار والمواعيد) =====
    المفتاح: جهة الاعتماد:رمز الدورة، ويشترك فيه كل نسخ الدورة في كل المدن.
