@@ -2773,7 +2773,7 @@ function seatBox(c){
   var d=document.createElement("div");
   if(c.seatNote==="full"){
     d.className="seat-n";
-    d.innerHTML='<span><b>اكتملت مقاعد دورة '+c.code+' لشهر '+SEATS.ar+' · '+c.code+' is fully booked for '+SEATS.en+'</b>شكرًا لاهتمامك. تواصل معنا عبر واتساب لإفادتك بالموعد القادم. · Thank you for your interest. Message us on WhatsApp and we will let you know the next date.</span><a href="https://wa.me/966568587031?text='+encodeURIComponent("السلام عليكم، أرغب بمعرفة الموعد القادم لدورة "+c.code+" ("+c.ar+").")+'" target="_blank" rel="noopener">'+WA_SVG+'<span>تواصل معنا عبر واتساب · WhatsApp</span></a>';
+    d.innerHTML='<span><b>اكتملت مقاعد دورة '+dc(c.code)+' لشهر '+SEATS.ar+' · '+dc(c.code)+' is fully booked for '+SEATS.en+'</b>شكرًا لاهتمامك. تواصل معنا عبر واتساب لإفادتك بالموعد القادم. · Thank you for your interest. Message us on WhatsApp and we will let you know the next date.</span><a href="https://wa.me/966568587031?text='+encodeURIComponent("السلام عليكم، أرغب بمعرفة الموعد القادم لدورة "+dc(c.code)+" ("+c.ar+").")+'" target="_blank" rel="noopener">'+WA_SVG+'<span>تواصل معنا عبر واتساب · WhatsApp</span></a>';
   } else {
     d.className="seat-n few";
     d.innerHTML='<span><b>'+(c.seatNote===1?'متبقٍ مقعد واحد فقط · Only one seat left':'متبقٍ مقعدان فقط · Only two seats left')+'</b>يُغلق التسجيل فور اكتمال المقاعد. · Registration closes once all seats are taken.</span>';
@@ -2888,7 +2888,7 @@ function check(i){
       var ahaSel=selCourses().filter(function(c){return isDual(c)&&val("prov_"+c.code)==="aha"}).map(function(c){return c.code});
       if(ahaSel.length) msg="دورات الجمعية الأمريكية ("+ahaSel.join(" و ")+") تُكمَّل بعد التواصل معنا عبر واتساب لتحديد الموعد · Please contact us on WhatsApp to arrange the date for the American Heart Association course";
       else if(noProv.length) msg="يُرجى اختيار اعتماد الشهادة لدورة "+noProv.join(" و ")+" · Please choose the certificate accreditation for "+noProv.join(", ");
-      else if(miss.length) msg="يُرجى اختيار موعد دورة "+miss.join(" و ")+" · Please choose a date for "+miss.join(", ");
+      else if(miss.length) msg="يُرجى اختيار موعد دورة "+miss.map(dc).join(" و ")+" · Please choose a date for "+miss.map(dc).join(", ");
     }
     if(msg){ok=false;fail(f,msg);if(!first)first=f}else clear(f);
   });
@@ -3796,11 +3796,17 @@ input,select,textarea{font-size:16px}
 </style>
 <script>
 (function(){
-  var START="2026-12-29T00:00:00+03:00", END="2027-01-08T00:00:00+03:00", CODE="JOL27", KEY="rh-ny27";
+  var START="2026-12-29T00:00:00+03:00", END="2027-01-08T00:00:00+03:00", CODE="JOL27", KEY="rh-ny27", MINE=false;
+  /* مسوقون يظهر العرض في روابطهم بكودهم هم (بصمة الرمز بدل كتابته). */
+  var PARTNERS=[3906905962,2686337620];
+  function partner(q){var m=String(q.get("m")||MK||"").trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");for(var n=2166136261,i=0;i<m.length;i++)n=Math.imul(n^m.charCodeAt(i),16777619)>>>0;return PARTNERS.indexOf(n)>-1?m:""}
   function allowed(){
     var n=Date.now(); if(n<Date.parse(START)||n>=Date.parse(END)||window.RH_LEGACY) return false;
     var q=new URLSearchParams(location.search);
-    if(q.get("m")||q.get("ref")||MK||PROMO||OFFER||ORDER||q.get("offer")||q.get("service")) return false;
+    if(PROMO||OFFER||ORDER||q.get("offer")||q.get("service")) return false;
+    var who=partner(q);
+    if(who){CODE=who.toUpperCase();KEY="rh-ny27-"+who;MINE=true}
+    else if(q.get("m")||q.get("ref")||MK) return false;
     try{return !localStorage.getItem(KEY)}catch(e){return false}
   }
   var LABEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>'+rcB("نسخ الكود","Copy code");
@@ -3816,9 +3822,9 @@ input,select,textarea{font-size:16px}
     p.id="nyPop";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-labelledby","nyT");p.setAttribute("data-l10n-preserve","");
     p.innerHTML='<div class="ny"><button type="button" class="ny-x" aria-label="إغلاق · Close">×</button>'+
       '<div class="ny-top"><img class="ny-logo" src="../pf-logo-gold.svg" alt="Rawan Hub"><p class="ny-k">'+rcB("عرض السنة الجديدة","New Year offer")+'</p><p class="ny-y">2027</p><h2 id="nyT">'+rcB("ابدأ سنتك بمهارة تنقذ حياة","Start your year with a life-saving skill")+'</h2></div>'+
-      '<div class="ny-b"><p class="ny-off">'+rcB("خصم يصل إلى <em>250 ريال</em>","Save up to <em>SAR 250</em>")+'</p><p class="ny-s">'+rcB("يختلف الخصم حسب الدورة","Discount varies by course")+'</p>'+
+      '<div class="ny-b"><p class="ny-off">'+(MINE?rcB("سجّل الآن <em>واستفد من الخصم</em>","Register now <em>and save</em>"):rcB("خصم يصل إلى <em>250 ريال</em>","Save up to <em>SAR 250</em>"))+'</p><p class="ny-s">'+(MINE?rcB("كود خصم على دوراتك القادمة","A discount code for your upcoming courses"):rcB("يختلف الخصم حسب الدورة","Discount varies by course"))+'</p>'+
       '<div class="ny-code"><b>'+CODE+'</b><button type="button" class="ny-cp">'+LABEL+'</button></div>'+
-      '<p class="ny-end">'+rcB("حتى 7 يناير · يُكتب الكود في صفحة مراجعة الطلب","Until 7 January · enter it on the order review page")+'</p></div></div>';
+      '<p class="ny-end">'+(MINE?rcB("ينتهي العرض يوم 7 يناير · يُكتب الكود في صفحة مراجعة الطلب","Offer ends 7 January · enter it on the order review page"):rcB("حتى 7 يناير · يُكتب الكود في صفحة مراجعة الطلب","Until 7 January · enter it on the order review page"))+'</p></div></div>';
     document.body.appendChild(p);
     var ov=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";
     function close(){document.removeEventListener("keydown",key,true);document.documentElement.style.overflow=ov;p.classList.remove("on");setTimeout(function(){p.remove()},300);if(last&&last.focus)last.focus({preventScroll:true})}
