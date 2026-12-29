@@ -975,7 +975,7 @@ html body #courses .cw:not(.rc-page) .course.rc .rc-mark{display:none}
 html body :is(#courses,#rcAhaPage) .cw .course.rc .nm b .rc-ar{width:100%}
 html body #courses .rc-sec .rc-track{align-items:stretch}
 html body #courses .rc-sec .rc-track>.cw:not(.rc-page){flex:0 0 min(264px,82%);width:min(264px,82%);display:flex;flex-direction:column}
-html body #courses .rc-sec .rc-grid{grid-auto-rows:1fr}
+html body #courses .rc-sec .rc-grid{grid-auto-rows:1fr;align-items:stretch}html body #courses .rc-sec[data-sec=pack] .rc-grid{grid-auto-rows:auto}
 html body #courses .rc-sec .rc-grid>.cw:not(.rc-page){display:flex;flex-direction:column}
 html body #courses .rc-sec .cw:not(.rc-page)>.course.rc{flex:1 0 auto;align-self:stretch;display:flex;flex-direction:column;width:100%}
 html body #courses .rc-sec .cw:not(.rc-page)>.course.rc>span{flex:1 0 auto}
@@ -1113,6 +1113,46 @@ html body .course.rc .nm b .cc.rc-full-name{font:800 1.3rem/1.45 Alexandria,"IBM
 .rc-foot{min-height:48px;padding-top:8px;gap:6px}
 .course.rc .price{font-size:1.12rem}.course.rc .price small{font-size:.68rem}.course.rc .price s{font-size:.82rem}
 .rc-btn{padding:7px 9px;font-size:.74rem;border-radius:10px}
+/* ===== الباقات (بتصميم «باقة دورات» في مكتبة المحتوى) ===== */
+.rcb{position:relative;display:flex;flex-direction:column;min-width:0;padding:16px 14px 14px;border-radius:22px;color:#ECE3D2;background:linear-gradient(165deg,#0B3A2F,#01231C);box-shadow:inset 0 0 0 1.5px #957143;text-align:center}
+.rcb p,.rcb h4{margin:0}
+.rcb-k{align-self:center;padding:2px 12px;border:1px solid #DFB072;border-radius:99px;font-size:12px;font-weight:600;color:#DFB072}
+.rcb h4{margin:8px 0 10px;font:700 18px/1.5 var(--display);color:#F4D7A3;text-wrap:balance}
+.rcb ul{flex:1;display:grid;grid-auto-rows:1fr;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.rcb li{display:flex;flex-direction:column;justify-content:center;padding:7px 10px;border:1px solid #1F5A4A;border-radius:12px;background:rgba(255,255,255,.05)}
+.rcb li b{display:block;font:700 16px/1.3 var(--display);color:#DFB072;direction:ltr}
+.rcb li span{display:block;font-size:12px;line-height:1.5}
+.rcb-f{padding-top:10px;border-top:1px solid #1F5A4A}
+.rcb-p{display:flex;justify-content:center;align-items:baseline;gap:6px;white-space:nowrap}
+.rcb-p s{color:#b9c6bd;font-size:14px}.rcb-p b{font:700 24px/1.3 var(--display);color:#F4D7A3}.rcb-p small{font-size:12px}
+.rcb-s{font-size:12.5px;color:#CFE3D8}
+.rcb button{min-height:44px;border:0;border-radius:13px;padding:0 10px;font:700 14px var(--body);cursor:pointer}
+.rcb-add{display:block;width:100%;margin-top:10px;background:#DFB072;color:#073A2F}
+.rcb.on .rcb-add{background:none;box-shadow:inset 0 0 0 1.5px #DFB072;color:#F4D7A3}
+.rcb-c{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.rcb-c span{grid-column:1/-1;font-size:12.5px}.rcb-c button{background:#F4D7A3;color:#073A2F}
+.rcb :focus-visible{outline:3px solid #F4D7A3;outline-offset:2px}
+.rcb-note{margin:10px 0 0;font-size:12.5px;color:#5f6b62}
+.rcb-strip{min-width:0;margin:4px 0 18px}
+.rcb-strip>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rcb-strip h3{margin:0;font:700 16px var(--display);color:#123D30}
+.rcb-nav{display:flex;gap:6px}.rcb-nav button{direction:ltr;width:40px;height:40px;border:1px solid #CFE2D7;border-radius:50%;background:#fff;color:#123D30;font-size:20px;line-height:1;cursor:pointer}
+.rcb-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}.rcb-track::-webkit-scrollbar{display:none}
+.rcb-track>.rcb{flex:0 0 min(240px,78%);scroll-snap-align:start}
+@media(max-width:560px){.rc-grid>.rcb{padding:14px 10px 10px}.rc-grid>.rcb h4{font-size:16px}.rc-grid>.rcb .rcb-p b{font-size:21px}}
+/* الجوال: دورتان في كل سطر */
+@media(max-width:560px){
+html body #courses .rc-sec .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page){width:auto!important}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .rc-type{display:none}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .rc-top{justify-content:flex-end}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page)>.course.rc>span{padding-inline:12px!important}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .course.rc .nm :is(.rc-by,.hdf){font-size:11px!important;white-space:normal!important;overflow:visible!important;line-height:1.45}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .rc-foot{flex-direction:column;align-items:flex-start;gap:4px}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .rc-foot .rc-where{margin:0;align-self:flex-start}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page)>.rc-add{width:100%!important;justify-content:center}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .cc.long{font-size:1.12rem!important;white-space:normal}
+html body #courses .rc-sec .rc-grid>.cw:not(.rc-page) .rc-foot .price{gap:4px;font-size:1.05rem}
+}
 </style>
 </head>
 <body>
@@ -1701,39 +1741,104 @@ function rcAhaClose(keep){
   if(!keep&&history.state&&history.state.rcAha)history.back();
 }
 window.addEventListener('popstate',function(){rcAhaClose(true)});
-function rcCarousel(car){
-  var t=car.querySelector('.rc-track');
-  function max(){return t.scrollWidth-t.clientWidth}
-  var sec=car.parentNode;
-  function fit(){var s=max()<4;car.classList.toggle('still',s);sec.classList.toggle('still',s)}
-  requestAnimationFrame(fit);
-  function step(s){t.scrollBy({left:s*(t.firstElementChild.offsetWidth+14),behavior:'smooth'})}
-  sec.querySelector('.next').onclick=function(){step(-1)};
-  sec.querySelector('.prev').onclick=function(){step(1)};
+/* ===== الباقات: الاسم والدورات فقط، والسعر يُحسب من نفس حاسبة السلة ===== */
+var RCB_SEC=['pack','باقات الدورات','Course bundles'];
+var RC_PACKS=[
+  {ar:'باقة دعم الحياة',en:'Life Support Bundle',codes:['BLS','ACLS']},
+  {ar:'باقة إنعاش الأطفال',en:'Pediatric Bundle',codes:['BLS','PALS']},
+  {ar:'الباقة الشاملة',en:'Complete Bundle',codes:['BLS','ACLS','PALS']},
+  {ar:'باقة القلب',en:'Cardiac Bundle',codes:['ACLS','ECG']},
+  {ar:'باقة الأم والمولود',en:'Mother & Newborn Bundle',codes:['ALSO','NRP']},
+  {ar:'باقة الإصابات',en:'Trauma Bundle',codes:['ATLS','PHTLS']}
+];
+/* من القائمة نفسها لا من الصفحة: وقت الرسم تكون بعض البطاقات خارج الصفحة */
+function rcbW(k){var x=rcWraps.filter(function(x){return x.c.code===k})[0];return x&&x.w}
+function rcbItem(code,city){return CATALOG.items.filter(function(c){return c.code===code&&c.city===city&&!c.soon&&(c.sessions||[]).length})[0]}
+/* المدن التي تتوفر فيها كل دورات الباقة */
+function rcbCities(p){
+  var cs=[];CATALOG.items.forEach(function(c){if(cs.indexOf(c.city)<0)cs.push(c.city)});
+  return cs.filter(function(city){return p.codes.every(function(k){var w=rcbW(k),i=w&&w.querySelector('[name="course"]');return rcbItem(k,city)&&i&&!i.disabled})});
 }
+function rcbPrice(p,city){
+  var l=p.codes.map(function(k){return pv2Line(rcbItem(k,city))}),sum=l.reduce(function(a,x){return a+x.poster},0);
+  return {sum:sum,off:pv2Allocate(l,pv2St(),false).mT};
+}
+function rcbOn(p){return p.codes.every(function(k){var w=rcbW(k),i=w&&w.querySelector('[name="course"]');return i&&i.checked})}
+function rcbCard(p){
+  var cities=rcbCities(p);if(!cities.length)return null;
+  var m=rcbPrice(p,cities[0]);if(!m.off)return null;
+  var d=document.createElement('article');d.className='rcb';d.dataset.p=RC_PACKS.indexOf(p);d.setAttribute('data-l10n-preserve','');
+  d.innerHTML='<p class="rcb-k">'+rcB('عرض باقة','Bundle offer')+'</p><h4>'+rcB(p.ar,p.en)+'</h4><ul>'+p.codes.map(function(k){var c=rcbItem(k,cities[0]);return '<li><b>'+dc(k)+'</b><span>'+rcB(c.ar,c.en||c.ar)+'</span></li>'}).join('')+'</ul>'+
+    '<div class="rcb-f"><p class="rcb-p"><s>'+m.sum+'</s><b>'+(m.sum-m.off)+'</b><small>'+rcB('ر.س','SAR')+'</small></p><p class="rcb-s">'+rcB('وفّر '+m.off+' ر.س','Save SAR '+m.off)+' · '+rcCty(cities.join(' · '))+'</p><button type="button" class="rcb-add"></button></div>';
+  rcbState(d);return d;
+}
+function rcbState(d){
+  var on=rcbOn(RC_PACKS[d.dataset.p]),b=d.querySelector('.rcb-add');
+  if(b.getAttribute('data-s')===String(on))return;
+  b.setAttribute('data-s',String(on));d.classList.toggle('on',on);b.innerHTML=on?rcB('− إزالة الباقة','− Remove bundle'):rcB('أضف الباقة','Add bundle');
+}
+function rcbSync(){document.querySelectorAll('.rcb').forEach(rcbState)}
+function rcbSection(){
+  var cards=RC_PACKS.map(rcbCard).filter(Boolean);if(!cards.length)return null;
+  var sec=document.createElement('section');sec.className='rc-sec';sec.dataset.sec='pack';
+  sec.innerHTML='<header><h3>'+rcB(RCB_SEC[1],RCB_SEC[2])+'</h3></header><div class="rc-grid"></div><p class="rcb-note" data-l10n-preserve>'+rcB('خصم الباقات يُحسب مرة واحدة لكل طلب، ولا يُجمع مع كود الخصم.','The bundle discount applies once per order and does not combine with a discount code.')+'</p>';
+  cards.forEach(function(c){sec.querySelector('.rc-grid').appendChild(c)});return sec;
+}
+function rcbAdd(p,city){
+  p.codes.forEach(function(k){rcCityOf[k]=city});rcSaveCities();setCity($('city').value);
+  p.codes.forEach(function(k){var i=rcbW(k).querySelector('[name="course"]');if(!i.disabled&&!i.checked)i.click()});
+  if(rcOpenCode)rcPagePaint();rcbSync();rcLater();
+}
+window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.rcb button');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var d=b.closest('.rcb'),p=RC_PACKS[d.dataset.p],old=d.querySelector('.rcb-c');
+  if(b.dataset.city){rcbAdd(p,b.dataset.city);if(old){old.remove();rcbSync()}return}
+  if(rcbOn(p)){p.codes.forEach(function(k){rcbW(k).querySelector('[name="course"]').click()});if(rcOpenCode)rcPagePaint();rcbSync();rcLater();return}
+  var cities=rcbCities(p);if(cities.length===1){rcbAdd(p,cities[0]);return}
+  if(old){old.remove();return}
+  var c=document.createElement('div');c.className='rcb-c';c.innerHTML='<span>'+rcB('اختر المدينة','Choose a city')+'</span>'+cities.map(function(x){return '<button type="button" data-city="'+x+'">'+rcCty(x)+'</button>'}).join('');
+  b.after(c);
+},true);
+/* شريط الباقات داخل صفحة الدورة: باقات الدورة نفسها أولًا، ويقف عند اللمس أو المرور */
+function rcbStrip(w){
+  if(w.querySelector('.rcb-strip'))return;
+  var list=RC_PACKS.slice().sort(function(a,b){return (b.codes.indexOf(rcOpenCode)>-1)-(a.codes.indexOf(rcOpenCode)>-1)}).map(rcbCard).filter(Boolean);if(!list.length)return;
+  var st=document.createElement('section');st.className='rcb-strip';st.setAttribute('data-l10n-preserve','');
+  st.innerHTML='<header><h3>'+rcB('وفّر أكثر مع الباقات','Save more with bundles')+'</h3><div class="rcb-nav"><button type="button" data-d="-1" aria-label="السابق · Previous">›</button><button type="button" data-d="1" aria-label="التالي · Next">‹</button></div></header><div class="rcb-track"></div>';
+  var t=st.querySelector('.rcb-track');list.forEach(function(c){t.appendChild(c)});
+  var info=w.querySelector(':scope>.rc-info'),back=w.querySelector(':scope>.rc-bottom');
+  if(info)info.prepend(st);else w.insertBefore(st,back);
+  if(rcEn())st.querySelectorAll('.rcb-nav button').forEach(function(b){b.textContent=b.dataset.d==='1'?'›':'‹'});
+  var stop=false;
+  function move(d){
+    var x=Math.abs(t.scrollLeft),max=t.scrollWidth-t.clientWidth,step=t.firstElementChild.offsetWidth+12,to=x+d*step;
+    if(d>0&&x>=max-4)to=0;if(d<0&&x<=4)to=max;
+    to=Math.max(0,Math.min(max,to));t.scrollTo({left:getComputedStyle(t).direction==='rtl'?-to:to,behavior:'smooth'});
+  }
+  st.querySelectorAll('.rcb-nav button').forEach(function(b){b.onclick=function(){stop=true;move(+b.dataset.d)}});
+  ['pointerenter','pointerdown','touchstart','focusin','wheel'].forEach(function(n){t.addEventListener(n,function(){stop=true},{passive:true})});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var iv=setInterval(function(){if(!st.isConnected||stop){clearInterval(iv);return}move(1)},3500);
+}
+var RC_TOP=['BLS','PALS','Airway','ACLS'];   /* حسب عدد الطلبات الفعلية 2026-12-29 */
 var rcWraps=[];
 function rcShow(view){
   rcView=view;
   var box=$('courses'),other=box.querySelector('.c-other'),body=box.querySelector('.rc-body');
   rcForce();
   body.textContent='';
-  RC_SECS.forEach(function(s){
+  /* «جميع الدورات»: كل الدورات مفتوحة، والأكثر طلبًا أولًا (لا تتكرر في قسم جهتها) */
+  var top=view==='all'?RC_TOP.map(function(code){return rcWraps.filter(function(x){return x.c.code===code&&!x.c.soon})[0]}).filter(Boolean):[];
+  (top.length?[['top','الأكثر طلبًا','Most requested']]:[]).concat([RCB_SEC],RC_SECS).forEach(function(s){
     if(view!=='all'&&view!==s[0])return;
-    var list=s[0]==='aha'?rcAhaList():rcWraps.filter(function(x){return rcIn(x.c,s[0])}); if(!list.length)return;
+    if(s[0]==='pack'){var ps=rcbSection();if(ps)body.appendChild(ps);return}
+    var list=s[0]==='top'?top:s[0]==='aha'?rcAhaList():rcWraps.filter(function(x){return rcIn(x.c,s[0])&&top.indexOf(x)<0}); if(!list.length)return;
     var sec=document.createElement('section');sec.className='rc-sec';sec.dataset.sec=s[0];
-    sec.innerHTML='<header><h3>'+rcB(s[1],s[2])+'</h3>'+(view==='all'?'<button type="button" class="rc-all">'+rcB('عرض الكل ('+list.length+')','View all ('+list.length+')')+'</button>':'')+'</header>';
-    var holder=document.createElement('div');
-    if(view==='all'){
-      sec.querySelector('.rc-all').onclick=function(){rcShow(s[0]);box.scrollIntoView({behavior:'smooth',block:'start'})};
-      var car=document.createElement('div');car.className='rc-car';
-      holder.className='rc-track';car.appendChild(holder);
-      var all=sec.querySelector('.rc-all'),tools=document.createElement('div');tools.className='rc-htools';all.before(tools);tools.appendChild(all);
-      tools.insertAdjacentHTML('beforeend','<button type="button" class="rc-arr prev" aria-label="السابق">›</button><button type="button" class="rc-arr next" aria-label="التالي">‹</button>');
-      sec.appendChild(car);
-    }else{holder.className='rc-grid';sec.appendChild(holder)}
+    sec.innerHTML='<header><h3>'+rcB(s[1],s[2])+'</h3></header>';
+    var holder=document.createElement('div');holder.className='rc-grid';sec.appendChild(holder);
     body.appendChild(sec);
     list.forEach(function(x){holder.appendChild(s[0]==='aha'?rcAhaPoster(x):x.w)});
-    if(view==='all')rcCarousel(holder.parentNode);
   });
   $('rcType').value=view;
   /* دورات الأنواع المخفية تبقى في الصفحة حتى لا تسقط من السلة */
@@ -1757,7 +1862,7 @@ function rcGroup(box){
     if(cx&&!cx.querySelector('.rc-note'))cx.insertAdjacentHTML('beforeend','<p class="rc-note">الأسعار والمواعيد قابلة للتحديث، ويتم تأكيد التفاصيل عند التسجيل.</p>');
   });
   rcFillTypes();
-  if(rcView!=='all'&&!rcHas(rcView))rcView='all';
+  if(rcView!=='all'&&rcView!=='pack'&&!rcHas(rcView))rcView='all';
   $('rcType').value=rcView;
   rcShow(rcView);
 }
@@ -1773,7 +1878,7 @@ function rcUnique(){
 function rcFillTypes(){
   var sel=$('rcType');if(!sel)return;
   var list=rcWraps.length?rcWraps.map(function(x){return x.c}):CATALOG.items;
-  sel.innerHTML='<option value="all" data-ar="جميع الدورات" data-en="All courses">جميع الدورات</option>'+RC_SECS.filter(function(s){return s[0]==='aha'?rcAhaList().length>0:list.some(function(c){return rcIn(c,s[0])})}).map(function(s){return '<option value="'+s[0]+'" data-ar="'+s[1]+'" data-en="'+s[2]+'">'+s[1]+'</option>'}).join('');
+  sel.innerHTML='<option value="all" data-ar="جميع الدورات" data-en="All courses">جميع الدورات</option><option value="pack" data-ar="'+RCB_SEC[1]+'" data-en="'+RCB_SEC[2]+'">'+RCB_SEC[1]+'</option>'+RC_SECS.filter(function(s){return s[0]==='aha'?rcAhaList().length>0:list.some(function(c){return rcIn(c,s[0])})}).map(function(s){return '<option value="'+s[0]+'" data-ar="'+s[1]+'" data-en="'+s[2]+'">'+s[1]+'</option>'}).join('');
   sel.value=rcView;rcOpts();
 }
 function rcOpts(){
@@ -1899,7 +2004,7 @@ function rcOrder(){
   });
 }
 function rcCartSync(){
-  rcOrder();rcMakkah();rcForce();rcAhaNote();rcOpts();rcBagPlace();rcTidy();
+  rcbSync();rcOrder();rcMakkah();rcForce();rcAhaNote();rcOpts();rcBagPlace();rcTidy();
   document.querySelectorAll('#courses .rc-body .cw').forEach(function(w){
     var card=w.querySelector('.course.rc');if(!card||card.classList.contains('wa-only'))return;
     var btn=w.querySelector('.rc-add');
@@ -2352,9 +2457,10 @@ function rcPageExtras(){
   var back=w.querySelector('.rc-bottom');
   if(!back){back=document.createElement('button');back.type='button';back.className='rc-close rc-bottom';back.innerHTML=rcB('→ رجوع للدورات','← Back to courses')}
   if(w.lastElementChild!==back)w.appendChild(back);
+  rcbStrip(w);
 }
 var rcPagePaint0=rcPagePaint;rcPagePaint=function(){rcPagePaint0.apply(this,arguments);rcInfoPaint();rcPageExtras()};
-var rcClose0=rcClose;rcClose=function(){document.querySelectorAll('.rc-info,.rc-nodate,.rc-notify,.rc-promo-in').forEach(function(x){x.remove()});return rcClose0.apply(this,arguments)};
+var rcClose0=rcClose;rcClose=function(){document.querySelectorAll('.rc-info,.rc-nodate,.rc-notify,.rc-promo-in,.rcb-strip').forEach(function(x){x.remove()});return rcClose0.apply(this,arguments)};
 
 /* دورات جمعية القلب الأمريكية (صياغتنا، المعلومات من cpr.heart.org) */
 (function(){
@@ -3549,6 +3655,74 @@ input,select,textarea{font-size:16px}
     if (document.readyState === "complete") rhDone(); else window.addEventListener("load", rhDone);
     setTimeout(rhDone, 4000);
   }
+})();
+</script>
+<!-- بوب اب عرض السنة الجديدة: مرة واحدة لكل زائر، لا يظهر من روابط المسوقين، ويختفي تلقائيًا بعد END -->
+<style>
+#nyPop{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:18px;background:rgba(9,38,30,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s;overflow:auto}
+#nyPop.on{opacity:1}
+#nyPop .ny{position:relative;width:min(372px,100%);border-radius:26px;overflow:hidden;background:#faf7f2;text-align:center;box-shadow:0 26px 70px rgba(5,28,22,.42);transform:translateY(16px);transition:transform .35s}
+#nyPop.on .ny{transform:none}
+#nyPop .ny-top{padding:26px 22px 42px;color:#fff;background:radial-gradient(110% 90% at 100% 0,rgba(244,215,163,.2),transparent 60%),linear-gradient(150deg,#0d4a3b,#0a3329);clip-path:ellipse(82% 100% at 50% 0)}
+#nyPop .ny-logo{display:block;height:44px;width:auto;margin:0 auto 12px}
+#nyPop .ny-k{margin:0;font-size:14px;font-weight:600;color:#f4d7a3}
+#nyPop .ny-y{margin:0;font:700 58px/1.12 var(--display);letter-spacing:.04em;direction:ltr;color:#f4d7a3}
+#nyPop h2{margin:4px 0 0;font:700 18px/1.6 var(--display);color:#fff}
+#nyPop .ny-b{padding:14px 22px 22px}
+#nyPop .ny-off{margin:0;font:700 21px/1.5 var(--display);color:#123d30}
+#nyPop .ny-off em{font-style:normal;color:#b94c35}
+#nyPop .ny-s{margin:2px 0 14px;font-size:13px;color:var(--muted)}
+#nyPop .ny-code{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;padding-inline-start:16px;border:1.5px dashed #c9a266;border-radius:18px;background:#fff}
+#nyPop .ny-code b{font:700 25px/1.3 var(--display);letter-spacing:.1em;color:#123d30;direction:ltr;-webkit-user-select:all;user-select:all}
+#nyPop .ny-cp{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border:0;border-radius:13px;background:#b94c35;color:#fff;font:700 15px var(--body);white-space:nowrap;cursor:pointer}
+#nyPop .ny-cp svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nyPop .ny-cp.ok{background:#2f7a52}
+#nyPop .ny-end{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+#nyPop .ny-x{position:absolute;top:10px;inset-inline-end:10px;z-index:1;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+#nyPop :focus-visible{outline:3px solid #f4d7a3;outline-offset:2px}
+@media(max-height:600px){#nyPop .ny-logo{display:none}#nyPop .ny-y{font-size:44px}}
+@media(prefers-reduced-motion:reduce){#nyPop,#nyPop .ny{transition:none}}
+</style>
+<script>
+(function(){
+  var START="2027-01-01T00:00:00+03:00", END="2027-01-08T00:00:00+03:00", CODE="JOL27", KEY="rh-ny27";
+  function allowed(){
+    var n=Date.now(); if(n<Date.parse(START)||n>=Date.parse(END)||window.RH_LEGACY) return false;
+    var q=new URLSearchParams(location.search);
+    if(q.get("m")||q.get("ref")||MK||PROMO||OFFER||ORDER||q.get("offer")||q.get("service")) return false;
+    try{return !localStorage.getItem(KEY)}catch(e){return false}
+  }
+  var LABEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>'+rcB("نسخ الكود","Copy code");
+  function copy(){
+    function old(){var a=document.createElement("textarea");a.value=CODE;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok}
+    return navigator.clipboard?navigator.clipboard.writeText(CODE).then(function(){return true},old):Promise.resolve(old());
+  }
+  function open(){
+    if(document.getElementById("nyPop")||!allowed()) return;
+    if(document.getElementById("rh-ld")||!document.querySelector("#courses .rc-sec")){if(tries++<40)setTimeout(open,500);return}
+    try{localStorage.setItem(KEY,"1")}catch(e){return}
+    var last=document.activeElement,p=document.createElement("div");
+    p.id="nyPop";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-labelledby","nyT");p.setAttribute("data-l10n-preserve","");
+    p.innerHTML='<div class="ny"><button type="button" class="ny-x" aria-label="إغلاق · Close">×</button>'+
+      '<div class="ny-top"><img class="ny-logo" src="../pf-logo-gold.svg" alt="Rawan Hub"><p class="ny-k">'+rcB("عرض السنة الجديدة","New Year offer")+'</p><p class="ny-y">2027</p><h2 id="nyT">'+rcB("ابدأ سنتك بمهارة تنقذ حياة","Start your year with a life-saving skill")+'</h2></div>'+
+      '<div class="ny-b"><p class="ny-off">'+rcB("خصم يصل إلى <em>250 ريال</em>","Save up to <em>SAR 250</em>")+'</p><p class="ny-s">'+rcB("يختلف الخصم حسب الدورة","Discount varies by course")+'</p>'+
+      '<div class="ny-code"><b>'+CODE+'</b><button type="button" class="ny-cp">'+LABEL+'</button></div>'+
+      '<p class="ny-end">'+rcB("حتى 7 يناير · يُكتب الكود في صفحة مراجعة الطلب","Until 7 January · enter it on the order review page")+'</p></div></div>';
+    document.body.appendChild(p);
+    var ov=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";
+    function close(){document.removeEventListener("keydown",key,true);document.documentElement.style.overflow=ov;p.classList.remove("on");setTimeout(function(){p.remove()},300);if(last&&last.focus)last.focus({preventScroll:true})}
+    function key(e){
+      if(e.key==="Escape"){e.preventDefault();close()}
+      if(e.key==="Tab"){var b=p.querySelectorAll("button"),i=document.activeElement===b[0]?1:0;e.preventDefault();b[i].focus()}
+    }
+    document.addEventListener("keydown",key,true);
+    p.onclick=function(e){if(e.target===p)close()};
+    p.querySelector(".ny-x").onclick=close;
+    p.querySelector(".ny-cp").onclick=function(){var b=this;copy().then(function(ok){if(!ok)return;b.innerHTML=rcB("تم النسخ ✓","Copied ✓");b.classList.add("ok");setTimeout(function(){b.innerHTML=LABEL;b.classList.remove("ok")},2000)})};
+    requestAnimationFrame(function(){p.classList.add("on");p.querySelector(".ny-cp").focus({preventScroll:true})});
+  }
+  var tries=0;
+  if(document.readyState==="complete")setTimeout(open,1200);else addEventListener("load",function(){setTimeout(open,1200)});
 })();
 </script>
 <script>
