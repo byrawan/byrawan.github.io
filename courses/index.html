@@ -1699,6 +1699,12 @@ function rcIn(c,k){return c.acc===k}
 function rcHas(k){return k==='aha'?rcAhaList().length>0:rcWraps.some(function(x){return rcIn(x.c,k)})}
 function rcWrap(code){var el=document.querySelector('#courses [name="course"][value="'+code+'"]');return el&&el.closest('.cw')}
 /* دورات الأمريكية: بوسترات مستقلة، لا تدخل في الدفع (تُنسَّق عبر واتساب) */
+/* كل فتح جديد للرابط يبدأ بسلة فاضية؛ تحديث نفس الصفحة يُبقي الاختيار، وبيانات المتدرب المكتوبة تبقى */
+try{if(!sessionStorage.getItem('rh-cart')){
+  sessionStorage.setItem('rh-cart','1');localStorage.removeItem('rc_aha');localStorage.removeItem('rc_city_of');
+  var rcD=JSON.parse(localStorage.getItem('mh-draft-v2')||'null');
+  if(rcD){rcD.c=(rcD.c||[]).filter(function(k){return !/^(course=|att_|prov_|sess_|printOpt_|agree=|mkAgree=)/.test(k)});rcD.printing={};if(rcD.f)delete rcD.f.courseOther;localStorage.setItem('mh-draft-v2',JSON.stringify(rcD))}
+}}catch(e){}
 var rcAha=[];try{rcAha=JSON.parse(localStorage.getItem('rc_aha')||'[]')}catch(e){}
 function rcAhaSave(){try{localStorage.setItem('rc_aha',JSON.stringify(rcAha))}catch(e){}}
 function rcAhaItem(code){return CATALOG.items.filter(function(c){return c.code===code&&CONFIG.AHA_CITIES.indexOf(c.city)>-1})[0]}
