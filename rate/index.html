@@ -336,6 +336,7 @@ const rating = {};
 function show(id) { ['sPhone', 'sPick', 'sRate', 'sCert'].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0); }
 function err(id, msg) { $(id).textContent = msg || ''; $(id).hidden = !msg; }
 function busy(btn, on, txt) { btn.disabled = on; if (txt) btn.textContent = txt; }
+function dn(x){return String(x||'').replace(/(^|[^A-Za-z0-9_-])(ATLS-SCFHS|ATLS|ALSO)(?![A-Za-z0-9_-])/g,function(_,p,c){return p+{'ATLS-SCFHS':'ATLS',ATLS:'STLS',ALSO:'SALSO'}[c]})}
 function esc(x) { return String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function call(fn, ...args) {
   return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
@@ -383,7 +384,7 @@ $('goPhone').onclick = async () => {
 function pickList() {
   $('hello').innerHTML = 'أهلًا <span data-l10n-preserve>'+esc(regs[0].first||'')+'</span> 👋';
   $('regList').innerHTML = regs.map((r, i) =>
-    '<button class="reg" type="button" data-i="' + i + '"><span><b>' + esc(r.course) + '</b><small>' + esc(r.sessions || r.ref) + '</small></span>' +
+    '<button class="reg" type="button" data-i="' + i + '"><span><b>' + esc(dn(r.course)) + '</b><small>' + esc(dn(r.sessions) || r.ref) + '</small></span>' +
     '<span class="chip' + (r.rated ? ' ok' : '') + '">' + (r.rated ? 'تم التقييم' : 'قيّم الآن') + '</span></button>').join('');
   $('regList').querySelectorAll('.reg').forEach(b => b.onclick = () => open_(regs[+b.dataset.i]));
   show('sPick');
@@ -396,7 +397,7 @@ function open_(r) {
   document.querySelectorAll('.star').forEach(s => { s.classList.remove('on'); s.setAttribute('aria-checked', 'false'); });
   document.querySelectorAll('input[name=rec]').forEach(x => x.checked = false);
   $('comment').value = ''; $('next').value = ''; $('publish').checked = false; err('rateErr', '');
-  $('rateFor').innerHTML = 'أهلًا <span data-l10n-preserve>'+esc(r.first||'')+'</span>، كيف كانت دورة '+esc(r.course)+(r.sessions?' ('+esc(r.sessions)+')':'')+'؟';
+  $('rateFor').innerHTML = 'أهلًا <span data-l10n-preserve>'+esc(r.first||'')+'</span>، كيف كانت دورة '+esc(dn(r.course))+(r.sessions?' ('+esc(dn(r.sessions))+')':'')+'؟';
   show('sRate');
 }
 
@@ -421,7 +422,7 @@ $('sendRate').onclick = async () => {
 const DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>';
 function certView(r) {
   cur = r; err('certErr', '');
-  $('certFor').textContent = 'دورة ' + r.course;
+  $('certFor').textContent = 'دورة ' + dn(r.course);
   $('certBtns').innerHTML = r.certs.map((c, i) =>
     '<a class="btn dl" target="_blank" rel="noopener" href="' + esc(c.url) + '" data-i="' + i + '">' + DL + '<span>تحميل ' + esc(c.label) + '</span></a>').join('');
   $('certBtns').querySelectorAll('a').forEach(a => a.onclick = () => { try { google.script.run.logDownload(mobile, cur.ref, r.certs[+a.dataset.i].id); } catch (e) {} });
