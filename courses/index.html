@@ -2353,7 +2353,7 @@ document.addEventListener('change',function(e){
 function rcSessions(){
   document.querySelectorAll('#courses [id^="sw_"] .choices').forEach(function(box){
     var radios=[].slice.call(box.querySelectorAll('input[type=radio]'));if(!radios.length)return;
-    if(radios.length===1){if(!radios[0].disabled&&!radios[0].checked)radios[0].checked=true;return}
+    if(radios.length===1){if(!radios[0].disabled&&!radios[0].checked){radios[0].checked=true;if(twoDaySync())refreshPrices()}return}
     var wrap=box.parentNode.querySelector('.rc-sel');
     if(!wrap){
       wrap=document.createElement('div');wrap.className='sel rc-sel';
@@ -2613,7 +2613,19 @@ function renderCourses(){
 }
 function money(n){return n+' <small>ر.س</small>'}
  
+/* موعد بيومين (مكتوب في الشيت «(يومان)») = حضور كامل فقط، بدون خيار الهايبرد */
+function twoDaySync(){
+  var changed=false;
+  COURSES.forEach(function(c){
+    var aw=$("attw_"+c.code),hyb=aw&&aw.querySelector('input[value="hyb"]'); if(!hyb) return;
+    var s=sessOf(c.code),two=!!(s&&/\((?:يومان|يومين)\)/.test(s.key));
+    if(two&&hyb.checked){aw.querySelector('input[value="in"]').checked=true;changed=true}
+    hyb.disabled=two; hyb.closest("label").style.display=two?"none":"";
+  });
+  return changed;
+}
 function refreshPrices(){
+  twoDaySync();
   COURSES.forEach(function(c){
     var el=$("pr_"+c.code); if(!el) return;
     var on=isChecked(c.code);
