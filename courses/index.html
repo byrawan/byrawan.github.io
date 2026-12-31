@@ -758,6 +758,8 @@ html body #courses .cw.rc-page .rc-close:not(.rc-bottom),html body #rcAhaPage .r
 .rc-promo-in{margin:8px 0;text-align:center}
 html body .course.rc.full>span,html body .course.full.rc>span{opacity:1;cursor:pointer}
 html body #courses .cw.rc-page .rc-close.rc-bottom,html body #rcAhaPage .rc-close.rc-bottom{position:static;top:auto;width:100%;text-align:center;margin:14px 0 84px;border:1px solid #DED7C8;border-radius:12px;padding:12px}
+html body #courses .cw.rc-page .rc-close.rc-bottom:has(+.rcb-strip),html body #rcAhaPage .rc-close.rc-bottom:has(+.rcb-strip){margin-bottom:10px}
+html body .rc-bottom+.rcb-strip{margin-bottom:84px}
 /* محتوى صفحة الدورة */
 .rc-info{min-width:0;color:#123D30;text-align:start}
 .rc-info .ib,html[data-site-lang=en] .rc-info .ia{display:none}html[data-site-lang=en] .rc-info .ib{display:inline}
@@ -1913,13 +1915,14 @@ function rcbBack(){
 }
 /* شريط الباقات داخل صفحة الدورة: باقات الدورة نفسها أولًا، ويقف عند اللمس أو المرور */
 function rcbStrip(w){
-  if(w.querySelector('.rcb-strip'))return;
+  var had=w.querySelector('.rcb-strip');
+  /* الباقات آخر الصفحة تحت معلومات الدورة وزر الرجوع */
+  if(had){if(w.lastElementChild!==had)w.appendChild(had);return}
   var cur=rcOpenCode||rcAhaCode,list=RC_PACKS.slice().sort(function(a,b){return (b.codes.indexOf(cur)>-1)-(a.codes.indexOf(cur)>-1)}).map(rcbCard).filter(Boolean);if(!list.length)return;
   var st=document.createElement('section');st.className='rcb-strip';st.setAttribute('data-l10n-preserve','');
   st.innerHTML='<header><h3>'+rcB('وفّر أكثر مع الباقات','Save more with bundles')+'</h3><div class="rcb-nav"><button type="button" data-d="-1" aria-label="السابق · Previous">›</button><button type="button" data-d="1" aria-label="التالي · Next">‹</button></div></header><div class="rcb-track"></div>'+(w===rcAhaPage?'<p class="rcb-note">'+rcB('دورات BLS وACLS وPALS في الباقات باعتماد جمعية القلب السعودية (SHA).','BLS, ACLS and PALS in the bundles are accredited by the Saudi Heart Association (SHA).')+'</p>':'');
   var t=st.querySelector('.rcb-track');list.forEach(function(c){t.appendChild(c)});
-  var info=w.querySelector(':scope>.rc-info'),back=w.querySelector(':scope>.rc-bottom');
-  if(info)info.prepend(st);else w.insertBefore(st,back);
+  w.appendChild(st);
   if(rcEn())st.querySelectorAll('.rcb-nav button').forEach(function(b){b.textContent=b.dataset.d==='1'?'›':'‹'});
   var stop=false;
   function move(d){
@@ -2567,7 +2570,8 @@ function rcPageExtras(){
   else if(full&&h)h.remove();
   var back=w.querySelector('.rc-bottom');
   if(!back){back=document.createElement('button');back.type='button';back.className='rc-close rc-bottom';back.innerHTML=rcB('→ رجوع للدورات','← Back to courses')}
-  if(w.lastElementChild!==back)w.appendChild(back);
+  var strip=w.querySelector(':scope>.rcb-strip');
+  if((strip&&strip===w.lastElementChild?strip.previousElementSibling:w.lastElementChild)!==back)w.insertBefore(back,strip&&strip===w.lastElementChild?strip:null);
   rcbStrip(w);
 }
 var rcPagePaint0=rcPagePaint;rcPagePaint=function(){rcPagePaint0.apply(this,arguments);rcInfoPaint();rcPageExtras()};
